@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "list/check",
+  "handler": "pear-full-square/base-engineering-cpi/check",
+  "input": "folder",
+  "output": "message",
+  "description": "A task's list checked: its format, its log walked with it, and nothing at or above its position changed against an earlier copy given.",
+  "build": true,
+  "runtime": false
+}

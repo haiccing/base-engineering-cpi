@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "wip/close",
+  "handler": "pear-full-square/base-engineering-cpi/close",
+  "input": "label",
+  "output": "message",
+  "description": "A task closed in a CPI checkout's wip/ (step 17): its block removed, its line and every line beneath it; the file edited, nothing committed.",
+  "build": true,
+  "runtime": false
+}

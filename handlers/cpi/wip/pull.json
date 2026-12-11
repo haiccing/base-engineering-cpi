@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "wip/pull",
+  "handler": "pear-full-square/base-engineering-cpi/pull",
+  "input": "pull",
+  "output": "message",
+  "description": "A backlog line pulled into a task in progress: moved from a CPI checkout's backlog to beneath the task in wip/, as it is; the files edited, nothing committed.",
+  "build": true,
+  "runtime": false
+}

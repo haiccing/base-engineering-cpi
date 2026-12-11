@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "list/route",
+  "handler": "pear-full-square/base-engineering-cpi/route",
+  "input": "route",
+  "output": "message",
+  "description": "A route's lines put directly after a task's position: the route its line carries, one given, or the lines given; with --evaluate, a failure's evaluation line.",
+  "build": true,
+  "runtime": false
+}

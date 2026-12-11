@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "list/commits",
+  "handler": "pear-full-square/base-engineering-cpi/commits",
+  "input": "folder",
+  "output": "message",
+  "description": "The template's default commit lines put into a task's list after its position: after 4, 5, each 9.n, 11, 17 and each side change, each where it has none.",
+  "build": true,
+  "runtime": false
+}

@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "next",
+  "handler": "pear-full-square/base-engineering-cpi/next",
+  "input": "folder",
+  "output": "message",
+  "description": "The next line, reading only: on a task's layer the next line of its list not yet logged, its action said; on CPI's main the tasks in progress and their next line, else the backlog's first.",
+  "build": true,
+  "runtime": false
+}

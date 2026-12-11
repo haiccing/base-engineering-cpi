@@ -1,0 +1,168 @@
+# base-package-builder
+
+The one-package tools: a package assembled, bundled and pre-released.
+
+A package's `modules/` assembled, its dispatcher written, its bundle
+written into a sources folder with its manifest entry, its pre-release:
+its `full` set run from its bundle, the report written into the
+package; the generic layer, a package's base layer, a package's folder
+diffed against the builder package's over it; its actions, the protocol
+`bundle`'s handlers (`external/`). Each tool a function
+and a program, run with Bare from this folder, or through
+`haiccing/base-package-builder`'s `run.js`; the root given, the current
+folder by default.
+
+## Links
+
+- [external](external/)
+- [lib](lib/)
+- [test](test/)
+
+## package-assemble.js
+
+A package's `modules/` written from the modules its `package.json` names
+(`modules`), all the way down (`base-engineering-platform`'s `closure`),
+taken from the root: our modules, each its repository as is, the
+third-party code they use and the root's aliases they import, links to
+ours by name, `third-party.json`, a `README.md` linking each of ours;
+then its dispatcher. The handler records checked first: one refused,
+nothing replaced. What was there is replaced.
+
+```sh
+bare package-assemble.js <package folder> [--root=<folder>]
+```
+
+One line of JSON, `{ ours, third, unresolved }`. Exported: `assemble({
+args, print, printError })`, the program, its exit code its answer (0,
+or 2: no package folder given, a handler record refused, a line on
+stderr).
+
+## package-bundle.js
+
+A package written as a Bare bundle into a sources folder,
+`<out>/<org>/<package>.bundle`, its native addons offloaded into
+`<out>/addons/`, resolved for each host, its entry in
+`<out>/<org>/manifest.json`: its file, id, hashes, size, main, entry
+points, addons, the root's commit, the Bare it was made on, and its
+content, a hash of everything in it but its test reports. Of each
+third-party module the pack reached, the licence files at its top
+(`isLicence`), from the assembled copy; an omitted stub none.
+
+```sh
+bare package-bundle.js <package folder> [--out=<folder>] [--org=haiccing] [--root=<folder>] [--hosts=<platform>,...]
+```
+
+The root's `sources/` by default; every platform of the release
+(`PLATFORMS`) by default. One line of JSON, the manifest entry, its
+addons counted. Exported: `bundlePackage({ folder, out, org, root, hosts
+})`, the entry; `contentOf(bundle, addons)`; `isReport(path)`;
+`isLicence(name)`; `thirdPartyOf(key)`, a bundle file's third-party
+module (a nested `node_modules/` its own); `bundle({ args, print,
+printError })`, the program (0, or 2: no package folder, a handler
+record refused).
+
+## package-test.js
+
+A package's pre-release, each package given: assembled and bundled in
+this process; its report current (it names the bundle's content and
+passed), nothing run; else its `full` set run from its bundle with the
+Bare running (`SOURCES` the sources folder), `test-reports/full.json`
+and `full.md` written, and the package bundled again with them, its
+content the same.
+
+```sh
+bare package-test.js <package folder>... [--out=<folder>] [--force] [--root=<folder>] [--hosts=<platform>,...]
+```
+
+One line a package, `{ package, report, ok, content }`, `report`
+`current` or `written`; a failing unit said on stderr. Exported:
+`preRelease({ args, print, printError })`, the program (0 every one
+passed, 1 one did not, 2 no package folder given or a handler record
+refused). Its set run as `bundle/test/full`, `HAICC_BUILD` set, its
+report the answer's attachment; a refusal's reason on stderr.
+
+## dispatcher.js
+
+`lib/dispatcher.js`: a package's dispatcher, `main.js`, and its test
+runner, `test/run.js`, written into the package from its handler
+mapping and what it has (`writeDispatcher(folder)`); the specification:
+`base-docs-package`, "Handler mapping".
+
+- **The records checked when written** (`checkRecords(folder,
+  moduleOf)`, `refusedLine`): each file's fields, its path against its
+  protocol and action, the reserved names, the handler's module carried
+  and its function exported by its own name (`bare-module-lexer`, read
+  synchronously; a re-export not counted); one refused, nothing
+  written.
+- **The generated records**: the reserved ones from what the package
+  has, its `run.js`, its units and sets; the in-situ rule through the
+  sets a set names (`namesOf`).
+- **Its tests, both layouts**: split, the generic ones in
+  `test/generic/` and its own in `test/specific/`; mixed, each in
+  `test/`; a unit each by its name, `/test/<name>`, its record
+  `bundle/test/<name>`. Split, its own named in no set, found: each
+  first in `validate` and `full`, one named `<name>-in-situ` in
+  `validate-in-situ`.
+- **`main.js`**: the records and their handlers, each loaded lazily by
+  a literal path; `HAICC_BUILD` read at each run; a test record each
+  unit its own process, by its `/test/...` form; `/run` and
+  `bundle/run` taken off before `run.js` runs.
+- **A documentation package's** `main.js`: a stub with no modules.
+
+## report.js
+
+`lib/report.js`: a package's test report, `test-reports/full.json`
+(`REPORT`), and the same to read, `full.md` (`READABLE`, `render`); a
+report against a bundle's content (`statusOf`: `current`, `failed`,
+`stale`, `none`), read (`reportOf`); a failure in a line
+(`failureLine`).
+
+## copy.js
+
+`lib/copy.js`: a folder copied as a unit, links kept as links, the exec
+bit kept (`copy(from, to, { skip })`).
+
+## generic.js
+
+`lib/generic.js`: the generic layer, its paths (`LAYER`, `onGeneric`),
+its generic tests (`GENERIC`) and modules (`MODULES`); the files a
+folder holds on it (`genericOf`); a package's folder diffed against the
+builder package's over it (`disjoint(folder, builder)`): a generic path
+differing, not there or not the builder's byte for byte; a file of its
+own on a generic path; a generic file, the modules aside, naming its
+specific layer (`ownOf`: its own tests, its name) in a path form
+(`specific/<name>/`, `<org>/<name>`), never a word of the text. Run
+directly, on an existing package; asked in no test set.
+
+## Builder and package
+
+A package is a clone of the builder package, two layers, disjoint: the
+generic layer, the builder's, kept as the builder package has it, and
+the package's specific layer; no path written by both, so the generic
+layer is brought up to date by a diff without touching the specific
+layer; checked by `disjoint`.
+
+- **The generic layer, cloned, never edited** (`lib/generic.js`):
+  `LICENSE`; `test/README.md`, `test/run.js` (the dispatcher writes it,
+  the same in every package), the sets `validate.json`,
+  `validate-in-situ.json`, `full.json`, naming the generic tests only;
+  the generic tests, `test/generic/`; `test-reports/README.md`; the
+  carried modules, `base-package-builder`, `base-engineering-platform`,
+  `mrepo-base-info`, `pkgm-base-check`.
+- **The builder's generated output, written, never edited**: `main.js`
+  (its generated records in it), `test-reports/`' reports, `modules/`
+  assembled, `modules/README.md`, `third-party.json`.
+- **The specific layer, the package's own, read only as input**:
+  `package.json`, its pages, its entries (`run.js`, `deploy.js`,
+  `protocol.js`), `handlers/`, its own tests in `test/specific/` with
+  their README.
+- **Overlaps left, later**: inside its own files, `package.json`'s
+  `modules` naming the generic layer's modules and its boilerplate keys,
+  its README's menu naming the generic layer's folders; the generated
+  output fed by both, `main.js`, `modules/`, `test-reports/`; a package
+  taking only the generic tests it needs; the tests invoked through a
+  local bundle protocol, its actions listed, filtered, executed.
+
+## Tests
+
+- `brittle-bare test/*.test.js` (Bare installed): on stand-in roots made by the tests (`test/stand-in.js`), the running platform the host; each test by its name in [test/](test/).

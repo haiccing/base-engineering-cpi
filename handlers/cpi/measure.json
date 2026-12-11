@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi",
+  "action": "measure",
+  "handler": "pear-full-square/base-engineering-cpi/measure",
+  "input": "folder",
+  "output": "message",
+  "description": "A task's steps measured from its layer's logs, reading only: per step the time spent from the step log, the tool runs from log.jsonl (their count and ms), the failures (failed entries, runs not ok).",
+  "build": true,
+  "runtime": false
+}

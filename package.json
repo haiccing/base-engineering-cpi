@@ -1,0 +1,28 @@
+{
+  "name": "base-engineering-cpi",
+  "description": "CPI's functionality as a package, through its entries: a task's next line, list, measure, and lines in wip/.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "main.js",
+  "modules": [
+    "pear-full-square/base-package-builder",
+    "pear-full-square/base-engineering-platform",
+    "pear-full-square/mrepo-base-info",
+    "pear-full-square/pkgm-base-check",
+    "pear-full-square/base-engineering-cpi"
+  ],
+  "principal": [
+    "pear-full-square/base-engineering-cpi"
+  ],
+  "scripts": {
+    "test": "bare test/run.js"
+  },
+  "status": "active",
+  "pending": [],
+  "signoff": {
+    "package": null,
+    "integration": null,
+    "regression": null
+  }
+}
