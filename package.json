@@ -22,7 +22,7 @@
   "pending": [],
   "signoff": {
     "package": { "date": "2026-12-12", "commit": "26dfdb8f5fb50d9c4a04217a70c76ee600276e49" },
-    "integration": { "date": "2026-12-12", "commit": "70b70941b239f4e0f67a09bf633278fc71a24ae0" },
+    "integration": { "date": "2026-12-12", "commit": "26dfdb8f5fb50d9c4a04217a70c76ee600276e49" },
     "regression": null
   }
 }
