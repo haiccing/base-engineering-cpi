@@ -10,7 +10,8 @@ as a dry run.
 
 - **Loading**: the module loads; its entries, `ENTRIES`, a list.
 - **Its entries**: `cpi/next`, `cpi/list/commits`, `cpi/list/route`,
-  `cpi/list/check`, `cpi/measure`, each a record of the dispatcher, `build` true,
+  `cpi/list/check`, `cpi/measure`, `cpi/wip/take`, `cpi/wip/pull`,
+  `cpi/wip/close`, each a record of the dispatcher, `build` true,
   `runtime` false, its handler a function the module exports.
 
 ## Not here
