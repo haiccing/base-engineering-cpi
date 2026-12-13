@@ -23,7 +23,7 @@
     "CPI's data and scripts apart from the package: the Platform State Report's records written into CPI's sources/platform-state/ by CPI's scripts/platform-state.js; until scripts-into-packages brings CPI's scripts into it."
   ],
   "signoff": {
-    "package": { "date": "2026-12-13", "commit": "dba19f9231c7f9cf1e89f38b5fa22bab32b4aa5b" },
+    "package": { "date": "2026-12-13", "commit": "a43148811faa14e9e1d74e386a3089aeea4ab758" },
     "integration": { "date": "2026-12-13", "commit": "dba19f9231c7f9cf1e89f38b5fa22bab32b4aa5b" },
     "regression": null
   }
