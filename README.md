@@ -47,7 +47,7 @@ its README.
   record each.
 - **What it carries**: its module, `base-engineering-cpi`, its
   principal; and the generic layer's modules, `base-package-builder`,
-  `base-engineering-platform`, `mrepo-base-info`, `pkgm-base-check`.
+  `mrepo-base-info`, `pkgm-base-check`.
 - **Two layers** (`base-package-builder`, "Builder and package"): the
   generic layer, as the builder package has it (`LICENSE`, `test/`'s
   pages, runner, sets and `test/generic/`, `test-reports/README.md`,
