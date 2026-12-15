@@ -13,7 +13,7 @@ test('its principal module loads: its index.js, its entries a list', async (t) =
 test('its entries: each a record of the dispatcher, its handler exported by the module', async (t) => {
   const cpi = await import('../../../modules/pear-full-square/base-engineering-cpi/index.js')
   const { run } = await import('../../../main.js')
-  t.alike(cpi.ENTRIES, ['cpi/next', 'cpi/list/commits', 'cpi/list/route', 'cpi/list/check', 'cpi/measure', 'cpi/wip/take', 'cpi/wip/pull', 'cpi/wip/close'])
+  t.alike(cpi.ENTRIES, ['cpi/next', 'cpi/list/route', 'cpi/list/check', 'cpi/measure', 'cpi/wip/take', 'cpi/wip/pull', 'cpi/wip/close'])
   for (const target of cpi.ENTRIES) {
     const a = await run(target, { dryRun: true })
     const r = a.attachments[0]?.value?.[0]

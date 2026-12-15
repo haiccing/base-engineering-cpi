@@ -5,10 +5,11 @@ CPI's functionality as a package, through its entries: a task's next line, list,
 Continuous platform improvement's functionality, the tools a task runs
 on, brought into a package an entry at a time, each a handler of its
 module, `base-engineering-cpi`: `cpi/next`, the next line;
-`cpi/list/commits`, `cpi/list/route`, `cpi/list/check`, the list
-maintained; `cpi/measure`, a task's steps measured; `cpi/wip/take`,
+`cpi/list/route`, a route's lines printed for the task leader to add, and
+`cpi/list/check`, the list checked, both reading only;
+`cpi/measure`, a task's steps measured; `cpi/wip/take`,
 `cpi/wip/pull`, `cpi/wip/close`, a task's lines in CPI's `wip/`. A
-clone of `base-package-builder`, the base package: its generic layer as
+clone of `base-package-builder`: its generic layer as
 the builder package has it, its specific layer its own.
 
 ## Links
@@ -22,8 +23,7 @@ the builder package has it, its specific layer its own.
 
 ```sh
 bare base-engineering-cpi.bundle cpi/next [--at=<folder>]
-bare base-engineering-cpi.bundle cpi/list/commits [--at=<folder>]
-bare base-engineering-cpi.bundle cpi/list/route [<line>...] [--route=<item>,...] [--item=<n>] [--title=<title>] [--at=<folder>]
+bare base-engineering-cpi.bundle cpi/list/route [<line>...] [--route=<item>,...] [--item=<n>] [--label=<label>] [--at=<folder>]
 bare base-engineering-cpi.bundle cpi/list/route --evaluate [--at=<folder>]
 bare base-engineering-cpi.bundle cpi/list/check [--at=<folder>]
 bare base-engineering-cpi.bundle cpi/measure [--at=<folder>]
@@ -33,8 +33,8 @@ bare base-engineering-cpi.bundle cpi/wip/close <label> [--at=<CPI checkout>]
 ```
 
 Run from a task's layer, or from CPI's main for `cpi/next` and
-`cpi/wip/`; `--at` the
-folder, the current one by default. The one answer; with `HAICC_BUILD`
+`cpi/wip/`; `--at` the folder, the current one by default; a task's
+layer never written (`cpi/list/route` prints its lines). The one answer; with `HAICC_BUILD`
 set, a standalone run, its `build` flag checked (`base-docs-package`,
 "Handler mapping"). What each does and answers: `base-engineering-cpi`,
 its README.

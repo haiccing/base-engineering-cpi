@@ -9,9 +9,8 @@ as a dry run.
 ## What it checks
 
 - **Loading**: the module loads; its entries, `ENTRIES`, a list.
-- **Its entries**: `cpi/next`, `cpi/list/commits`, `cpi/list/route`,
-  `cpi/list/check`, `cpi/measure`, `cpi/wip/take`, `cpi/wip/pull`,
-  `cpi/wip/close`, each a record of the dispatcher, `build` true,
+- **Its entries**: `cpi/next`, `cpi/list/route`, `cpi/list/check`,
+  `cpi/measure`, `cpi/wip/take`, `cpi/wip/pull`, `cpi/wip/close`, each a record of the dispatcher, `build` true,
   `runtime` false, its handler a function the module exports.
 
 ## Not here
