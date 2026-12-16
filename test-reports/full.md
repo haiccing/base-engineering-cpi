@@ -1,6 +1,6 @@
 # Test report: haiccing/base-engineering-cpi
 
-The package passed its `full` set: all 17 units, 442 of 442 tests and 2805 of 2805 asserts.
+The package passed its `full` set: all 17 units, 444 of 444 tests and 2809 of 2809 asserts.
 
 | | |
 |---|---|
@@ -8,11 +8,11 @@ The package passed its `full` set: all 17 units, 442 of 442 tests and 2805 of 28
 | Set | `full` |
 | Result | passed |
 | Units | 17 of 17 passed |
-| Tests | 442 of 442 passed |
-| Asserts | 2805 of 2805 passed |
-| Run | 2026-12-15 17:44 UTC |
-| Bare | v1.36.0 |
-| Content | `3adbde7249e38f995dcb4ac21c03628943bfcc8b374116110ecba29dc54eb524` |
+| Tests | 444 of 444 passed |
+| Asserts | 2809 of 2809 passed |
+| Run | 2026-12-16 07:12 UTC |
+| Bare | v1.40.0 |
+| Content | `5e5201abc74f12ac8c00eb57bc97f4286ef5b7d15321dcd72e1127eb781c37c4` |
 
 ## Units
 
@@ -24,7 +24,7 @@ The package passed its `full` set: all 17 units, 442 of 442 tests and 2805 of 28
 | `bundle/test/mrepo` | passed | 1 of 1 | 1 of 1 |
 | `bundle/test/package` | passed | 1 of 1 | 1 of 1 |
 | `bundle/test/modules/pear-full-square/base-engineering-cpi` | passed | 72 of 72 | 541 of 541 |
-| `bundle/test/modules/pear-full-square/base-package-builder` | passed | 69 of 69 | 383 of 383 |
+| `bundle/test/modules/pear-full-square/base-package-builder` | passed | 71 of 71 | 387 of 387 |
 | `bundle/test/modules/pear-full-square/mrepo-base-info` | passed | 11 of 11 | 77 of 77 |
 | `bundle/test/modules/pear-full-square/mrepo-base-request` | passed | 48 of 48 | 422 of 422 |
 | `bundle/test/modules/pear-full-square/mycelium-avro` | passed | 12 of 12 | 91 of 91 |
