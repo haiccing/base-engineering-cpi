@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-task",
+  "action": "commit",
+  "handler": "pear-full-square/base-engineering-cpi-task/commit",
+  "input": "note",
+  "output": "message",
+  "description": "A commit line, from the layer's root: its done a request to cpi-task/log, signedOff the walk's; each additional repository checked info only; what is new committed, Step <labels>: <note>, and pushed.",
+  "build": true,
+  "runtime": false
+}

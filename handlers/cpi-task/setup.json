@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-task",
+  "action": "setup",
+  "handler": "pear-full-square/base-engineering-cpi-task/setup",
+  "input": "repository",
+  "output": "message",
+  "description": "A repository into the task's workspace, from the layer's root: a package of the task, or --also an additional repository (--new, a new one), its base recorded in workspace/bases.json; nothing committed.",
+  "build": true,
+  "runtime": false
+}

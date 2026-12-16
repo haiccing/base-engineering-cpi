@@ -1,0 +1,11 @@
+{
+  "protocol": "cpi-task",
+  "action": "push",
+  "handler": "pear-full-square/base-engineering-cpi-task/push",
+  "input": "signed-off",
+  "output": "message",
+  "description": "A package's signed-off change pushed, local's, from the layer's root: each changed module, the additional repositories and the package into local's own copies, each against its base, then its signoff.package; --also-only the additional repositories alone; its dry run pushing nothing.",
+  "dryRun": true,
+  "build": true,
+  "runtime": false
+}

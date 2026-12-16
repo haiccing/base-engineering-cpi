@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-plan",
+  "action": "sources",
+  "handler": "pear-full-square/base-engineering-cpi-plan/sources",
+  "input": "refresh",
+  "output": "message",
+  "description": "CPI's sources/ brought to its sources list, the planning list's: sources/code/ cloned, the root written from the third-party list at its latest, the release composed by haicc; --refresh every part brought up to date, else only what is absent filled.",
+  "build": true,
+  "runtime": false
+}

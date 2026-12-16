@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-plan",
+  "action": "take",
+  "handler": "pear-full-square/base-engineering-cpi-plan/take",
+  "input": "label",
+  "output": "message",
+  "description": "A task taken up in a CPI checkout's wip/, before the task: its backlog line and each line its closing clause pulls in moved from the backlog to wip/, the pulled-in beneath it, each as it is; committed with the message given and pushed to main.",
+  "build": true,
+  "runtime": false
+}

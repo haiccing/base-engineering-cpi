@@ -1,0 +1,11 @@
+{
+  "protocol": "cpi-plan",
+  "action": "sources-list",
+  "handler": "pear-full-square/base-engineering-cpi-plan/sourcesList",
+  "input": "commit",
+  "output": "message",
+  "description": "The sources list from gh, local's: the non-archived repositories of orgs.json's organisations; when it changed, written, committed with the message given and pushed to main; its dry run writing nothing.",
+  "dryRun": true,
+  "build": true,
+  "runtime": false
+}

@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-task",
+  "action": "next",
+  "handler": "pear-full-square/base-engineering-cpi-task/next",
+  "input": "folder",
+  "output": "message",
+  "description": "A task's layer's next line, reading only: the next line of its list not yet logged, its action said; a failure's evaluation to add, cpi-task/route --evaluate; a sign-off awaited; a halt; the list's end.",
+  "build": true,
+  "runtime": false
+}

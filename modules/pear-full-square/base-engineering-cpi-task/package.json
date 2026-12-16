@@ -1,0 +1,16 @@
+{
+  "name": "base-engineering-cpi-task",
+  "version": "0.1.0",
+  "description": "Module: the protocol cpi-task's handlers, a task's actions: its next line, list, log and measure, its layer, workspace and release; the shared code base-engineering-cpi's.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "brittle-bare test/*.test.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "brittle": "latest"
+  },
+  "status": "active",
+  "pending": []
+}

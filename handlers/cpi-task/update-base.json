@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-task",
+  "action": "update-base",
+  "handler": "pear-full-square/base-engineering-cpi-task/updateBase",
+  "input": "repository",
+  "output": "message",
+  "description": "A base brought up, from the layer's root: a repository's main moved on from its base, main's diff applied to the layer's copy, a conflict thrown, nothing written; its base its main; nothing committed.",
+  "build": true,
+  "runtime": false
+}

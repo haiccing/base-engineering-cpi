@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-task",
+  "action": "log",
+  "handler": "pear-full-square/base-engineering-cpi-task/log",
+  "input": "entry",
+  "output": "message",
+  "description": "An entry appended to a task's step log: its event, its line's label, who did it, its note; the optional fields flags, typed; its shape checked once, where it enters.",
+  "build": true,
+  "runtime": false
+}

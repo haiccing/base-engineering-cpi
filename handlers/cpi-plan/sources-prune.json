@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-plan",
+  "action": "sources-prune",
+  "handler": "pear-full-square/base-engineering-cpi-plan/sourcesPrune",
+  "input": "folder",
+  "output": "message",
+  "description": "CPI's sources/ after a task: haicc's list of source folders kept to the folders there, each gone taken off, said.",
+  "build": true,
+  "runtime": false
+}

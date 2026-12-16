@@ -1,0 +1,11 @@
+{
+  "protocol": "cpi-task",
+  "action": "integrate",
+  "handler": "pear-full-square/base-engineering-cpi-task/integrate",
+  "input": "package",
+  "output": "message",
+  "description": "A pushed package integrated, local's, from the layer's root: pre-released into workspace/build/, the packages whose minimal install includes it deployed and their deployed sets run, then its signoff.integration pushed; its dry run running and writing nothing.",
+  "dryRun": true,
+  "build": true,
+  "runtime": false
+}

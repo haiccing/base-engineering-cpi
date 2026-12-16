@@ -1,0 +1,10 @@
+{
+  "protocol": "cpi-task",
+  "action": "open",
+  "handler": "pear-full-square/base-engineering-cpi-task/open",
+  "input": "label",
+  "output": "message",
+  "description": "A task's layer opened: the branch task/<label> made from main's model-task/, its step log empty, and pushed.",
+  "build": true,
+  "runtime": false
+}

@@ -10,6 +10,8 @@
 // bundle/run and /run its program, the target taken off; a known path,
 // /deploy <folder> its unpacking; anything else, none among it, /run, every
 // argument run.js's, as before the handler mapping: the fallback).
+// A handler: fn(exec, form), exec.run(words) the bundle's own dispatch; a
+// record declaring dryRun its handler's dry run (--dry-run, form.dryRun).
 // Imported: nothing runs, no handler loaded. Docs:
 // haiccing/base-docs-package, test/README.md.
 import os from './modules/node_modules/bare-os/index.js'
@@ -29,7 +31,9 @@ const UNITS = {
   "/test/mrepo-in-situ": () => Promise.all([import("./test/generic/mrepo-in-situ/run.js")]),
   "/test/package": () => Promise.all([import("./test/generic/package/run.js")]),
   "/test/principal": () => Promise.all([import("./test/specific/principal/run.js")]),
-  "/test/modules/pear-full-square/base-engineering-cpi": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi/test/list.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/measure.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/next.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/steps.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/wip.test.js")]),
+  "/test/modules/pear-full-square/base-engineering-cpi": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi/test/backlog.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/cpi.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/info.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/list.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/measure.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/modules.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/next.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/orgs.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/packages.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/prerelease.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/repos.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/run.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/signoff.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/steps.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/third-party.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/wip.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/workspace.test.js")]),
+  "/test/modules/pear-full-square/base-engineering-cpi-plan": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi-plan/test/cpi-plan.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/platform-state.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/sources-list.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/sources-prune.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/sources.test.js")]),
+  "/test/modules/pear-full-square/base-engineering-cpi-task": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi-task/test/cpi-task.test.js"), import("./modules/pear-full-square/base-engineering-cpi-task/test/layer.test.js"), import("./modules/pear-full-square/base-engineering-cpi-task/test/release.test.js"), import("./modules/pear-full-square/base-engineering-cpi-task/test/workspace.test.js")]),
   "/test/modules/pear-full-square/base-package-builder": () => Promise.all([import("./modules/pear-full-square/base-package-builder/test/assemble.test.js"), import("./modules/pear-full-square/base-package-builder/test/closure.test.js"), import("./modules/pear-full-square/base-package-builder/test/compare.test.js"), import("./modules/pear-full-square/base-package-builder/test/diff.test.js"), import("./modules/pear-full-square/base-package-builder/test/dispatcher.test.js"), import("./modules/pear-full-square/base-package-builder/test/generic.test.js"), import("./modules/pear-full-square/base-package-builder/test/layers.test.js"), import("./modules/pear-full-square/base-package-builder/test/licences.test.js"), import("./modules/pear-full-square/base-package-builder/test/platforms.test.js"), import("./modules/pear-full-square/base-package-builder/test/record.test.js"), import("./modules/pear-full-square/base-package-builder/test/summary.test.js"), import("./modules/pear-full-square/base-package-builder/test/validate.test.js"), import("./modules/pear-full-square/base-package-builder/test/walk.test.js")]),
   "/test/modules/pear-full-square/mrepo-base-info": () => Promise.all([import("./modules/pear-full-square/mrepo-base-info/test/info.test.js")]),
   "/test/modules/pear-full-square/mrepo-base-request": () => Promise.all([import("./modules/pear-full-square/mrepo-base-request/test/boxes.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/check.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/latest.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/pass.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/printed.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/request.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/sources.test.js")]),
@@ -55,6 +59,30 @@ const RECORDS = {
   "cpi/wip/close": {"protocol":"cpi","action":"wip/close","handler":"pear-full-square/base-engineering-cpi/close","input":"label","output":"message","description":"A task closed in a CPI checkout's wip/, after the task: its block removed, its line and every line beneath it; the file edited, nothing committed.","build":true,"runtime":false},
   "cpi/wip/pull": {"protocol":"cpi","action":"wip/pull","handler":"pear-full-square/base-engineering-cpi/pull","input":"pull","output":"message","description":"A backlog line pulled into a task in progress: moved from a CPI checkout's backlog to beneath the task in wip/, as it is; the files edited, nothing committed.","build":true,"runtime":false},
   "cpi/wip/take": {"protocol":"cpi","action":"wip/take","handler":"pear-full-square/base-engineering-cpi/take","input":"label","output":"message","description":"A task taken up in a CPI checkout's wip/, before the task: its backlog line and each line its closing clause pulls in moved from the backlog to wip/, the pulled-in beneath it, each as it is; the files edited, nothing committed.","build":true,"runtime":false},
+  "cpi-plan/add": {"protocol":"cpi-plan","action":"add","handler":"pear-full-square/base-engineering-cpi-plan/add","input":"line","output":"message","description":"A line written into CPI's backlog, at its top or before a backlog line, each label it pulls in a backlog line; a label there already, nothing written; committed with the message given and pushed to main.","build":true,"runtime":false},
+  "cpi-plan/close": {"protocol":"cpi-plan","action":"close","handler":"pear-full-square/base-engineering-cpi-plan/close","input":"label","output":"message","description":"A task closed in a CPI checkout's wip/, after the task: its block removed, its line and every line beneath it; committed with the task's summary and pushed to main.","build":true,"runtime":false},
+  "cpi-plan/next": {"protocol":"cpi-plan","action":"next","handler":"pear-full-square/base-engineering-cpi-plan/next","input":"folder","output":"message","description":"CPI's main, reading only: each task in progress and its next line from its layer's remote branch as fetched, a task's failure naming cpi-task/route --evaluate; none in progress, the backlog's first.","build":true,"runtime":false},
+  "cpi-plan/platform-state": {"protocol":"cpi-plan","action":"platform-state","handler":"pear-full-square/base-engineering-cpi-plan/platformState","input":"folder","output":"message","description":"The Platform State Report, CPI's: every package and module of CPI's sources/, their state, carried copies, imports and problems, written anew into sources/platform-state/.","build":true,"runtime":false},
+  "cpi-plan/pull": {"protocol":"cpi-plan","action":"pull","handler":"pear-full-square/base-engineering-cpi-plan/pull","input":"pull","output":"message","description":"A backlog line pulled into a task in progress: moved from a CPI checkout's backlog to beneath the task in wip/, as it is; committed with the message given and pushed to main.","build":true,"runtime":false},
+  "cpi-plan/sources-list": {"protocol":"cpi-plan","action":"sources-list","handler":"pear-full-square/base-engineering-cpi-plan/sourcesList","input":"commit","output":"message","description":"The sources list from gh, local's: the non-archived repositories of orgs.json's organisations; when it changed, written, committed with the message given and pushed to main; its dry run writing nothing.","build":true,"runtime":false,"dryRun":true},
+  "cpi-plan/sources-prune": {"protocol":"cpi-plan","action":"sources-prune","handler":"pear-full-square/base-engineering-cpi-plan/sourcesPrune","input":"folder","output":"message","description":"CPI's sources/ after a task: haicc's list of source folders kept to the folders there, each gone taken off, said.","build":true,"runtime":false},
+  "cpi-plan/sources": {"protocol":"cpi-plan","action":"sources","handler":"pear-full-square/base-engineering-cpi-plan/sources","input":"refresh","output":"message","description":"CPI's sources/ brought to its sources list, the planning list's: sources/code/ cloned, the root written from the third-party list at its latest, the release composed by haicc; --refresh every part brought up to date, else only what is absent filled.","build":true,"runtime":false},
+  "cpi-plan/take": {"protocol":"cpi-plan","action":"take","handler":"pear-full-square/base-engineering-cpi-plan/take","input":"label","output":"message","description":"A task taken up in a CPI checkout's wip/, before the task: its backlog line and each line its closing clause pulls in moved from the backlog to wip/, the pulled-in beneath it, each as it is; committed with the message given and pushed to main.","build":true,"runtime":false},
+  "cpi-task/check": {"protocol":"cpi-task","action":"check","handler":"pear-full-square/base-engineering-cpi-task/check","input":"folder","output":"message","description":"A task's list checked, the format only: its lines, its log's entries.","build":true,"runtime":false},
+  "cpi-task/close": {"protocol":"cpi-task","action":"close","handler":"pear-full-square/base-engineering-cpi-task/close","input":"label","output":"message","description":"A task's layer deleted, local's: the branch task/<label> deleted on origin; not there, nothing done, said.","build":true,"runtime":false},
+  "cpi-task/commit": {"protocol":"cpi-task","action":"commit","handler":"pear-full-square/base-engineering-cpi-task/commit","input":"note","output":"message","description":"A commit line, from the layer's root: its done a request to cpi-task/log, signedOff the walk's; each additional repository checked info only; what is new committed, Step <labels>: <note>, and pushed.","build":true,"runtime":false},
+  "cpi-task/integrate": {"protocol":"cpi-task","action":"integrate","handler":"pear-full-square/base-engineering-cpi-task/integrate","input":"package","output":"message","description":"A pushed package integrated, local's, from the layer's root: pre-released into workspace/build/, the packages whose minimal install includes it deployed and their deployed sets run, then its signoff.integration pushed; its dry run running and writing nothing.","build":true,"runtime":false,"dryRun":true},
+  "cpi-task/log": {"protocol":"cpi-task","action":"log","handler":"pear-full-square/base-engineering-cpi-task/log","input":"entry","output":"message","description":"An entry appended to a task's step log: its event, its line's label, who did it, its note; the optional fields flags, typed; its shape checked once, where it enters.","build":true,"runtime":false},
+  "cpi-task/measure": {"protocol":"cpi-task","action":"measure","handler":"pear-full-square/base-engineering-cpi-task/measure","input":"folder","output":"message","description":"A task's steps measured from its layer's logs, reading only: per step the time spent from the step log, the tool runs from log.jsonl (their count and ms), the failures (failed entries, runs not ok).","build":true,"runtime":false},
+  "cpi-task/next": {"protocol":"cpi-task","action":"next","handler":"pear-full-square/base-engineering-cpi-task/next","input":"folder","output":"message","description":"A task's layer's next line, reading only: the next line of its list not yet logged, its action said; a failure's evaluation to add, cpi-task/route --evaluate; a sign-off awaited; a halt; the list's end.","build":true,"runtime":false},
+  "cpi-task/open": {"protocol":"cpi-task","action":"open","handler":"pear-full-square/base-engineering-cpi-task/open","input":"label","output":"message","description":"A task's layer opened: the branch task/<label> made from main's model-task/, its step log empty, and pushed.","build":true,"runtime":false},
+  "cpi-task/publish": {"protocol":"cpi-task","action":"publish","handler":"pear-full-square/base-engineering-cpi-task/publish","input":"package","output":"message","description":"A package released on its own, local's, with gh, from the layer's root: its build in workspace/build/ released at its signoff.package, r-<commit>, latest, its bundle, entry and addons; an installer its haicc-install.sh; its dry run creating nothing.","build":true,"runtime":false,"dryRun":true},
+  "cpi-task/push": {"protocol":"cpi-task","action":"push","handler":"pear-full-square/base-engineering-cpi-task/push","input":"signed-off","output":"message","description":"A package's signed-off change pushed, local's, from the layer's root: each changed module, the additional repositories and the package into local's own copies, each against its base, then its signoff.package; --also-only the additional repositories alone; its dry run pushing nothing.","build":true,"runtime":false,"dryRun":true},
+  "cpi-task/route": {"protocol":"cpi-task","action":"route","handler":"pear-full-square/base-engineering-cpi-task/route","input":"route","output":"message","description":"A route's lines printed, to add directly after a task's position, nothing written: the route its line carries, one given, or the lines given; with --evaluate, a failure's evaluation line.","build":true,"runtime":false},
+  "cpi-task/setup": {"protocol":"cpi-task","action":"setup","handler":"pear-full-square/base-engineering-cpi-task/setup","input":"repository","output":"message","description":"A repository into the task's workspace, from the layer's root: a package of the task, or --also an additional repository (--new, a new one), its base recorded in workspace/bases.json; nothing committed.","build":true,"runtime":false},
+  "cpi-task/test": {"protocol":"cpi-task","action":"test","handler":"pear-full-square/base-engineering-cpi-task/test","input":"package","output":"message","description":"A package of the task pre-released, from the layer's root: its module copies another package carries equal first, then its pre-release over the workspace as its root, its totals; a unit failing thrown.","build":true,"runtime":false},
+  "cpi-task/update-base": {"protocol":"cpi-task","action":"update-base","handler":"pear-full-square/base-engineering-cpi-task/updateBase","input":"repository","output":"message","description":"A base brought up, from the layer's root: a repository's main moved on from its base, main's diff applied to the layer's copy, a conflict thrown, nothing written; its base its main; nothing committed.","build":true,"runtime":false},
+  "cpi-task/update": {"protocol":"cpi-task","action":"update","handler":"pear-full-square/base-engineering-cpi-task/update","input":"package","output":"message","description":"A package's moved-on modules brought in as is, from the layer's root, each module's base recorded; one with other test files thrown, nothing replaced; --bases, the bases alone; nothing committed.","build":true,"runtime":false},
   "bundle/deploy": {"protocol":"bundle","action":"deploy","handler":null,"input":"folder","output":"deployed","description":"The package unpacked into a folder by its deploy.js; reserved, refused without one.","build":true,"runtime":false},
   "bundle/test/full": {"protocol":"bundle","action":"test/full","handler":null,"input":"none","output":"report","description":"The test set full: principal, info, code, mrepo, package, modules.","build":true,"runtime":false},
   "bundle/test/validate": {"protocol":"bundle","action":"test/validate","handler":null,"input":"none","output":"report","description":"The test set validate: principal, info, code, mrepo, package.","build":true,"runtime":false},
@@ -65,6 +93,8 @@ const RECORDS = {
   "bundle/test/package": {"protocol":"bundle","action":"test/package","handler":null,"input":"none","output":"report","description":"The test package.","build":true,"runtime":false},
   "bundle/test/principal": {"protocol":"bundle","action":"test/principal","handler":null,"input":"none","output":"report","description":"The test principal.","build":true,"runtime":false},
   "bundle/test/modules/pear-full-square/base-engineering-cpi": {"protocol":"bundle","action":"test/modules/pear-full-square/base-engineering-cpi","handler":null,"input":"none","output":"report","description":"The module pear-full-square/base-engineering-cpi: its own tests.","build":true,"runtime":false},
+  "bundle/test/modules/pear-full-square/base-engineering-cpi-plan": {"protocol":"bundle","action":"test/modules/pear-full-square/base-engineering-cpi-plan","handler":null,"input":"none","output":"report","description":"The module pear-full-square/base-engineering-cpi-plan: its own tests.","build":true,"runtime":false},
+  "bundle/test/modules/pear-full-square/base-engineering-cpi-task": {"protocol":"bundle","action":"test/modules/pear-full-square/base-engineering-cpi-task","handler":null,"input":"none","output":"report","description":"The module pear-full-square/base-engineering-cpi-task: its own tests.","build":true,"runtime":false},
   "bundle/test/modules/pear-full-square/base-package-builder": {"protocol":"bundle","action":"test/modules/pear-full-square/base-package-builder","handler":null,"input":"none","output":"report","description":"The module pear-full-square/base-package-builder: its own tests.","build":true,"runtime":false},
   "bundle/test/modules/pear-full-square/mrepo-base-info": {"protocol":"bundle","action":"test/modules/pear-full-square/mrepo-base-info","handler":null,"input":"none","output":"report","description":"The module pear-full-square/mrepo-base-info: its own tests.","build":true,"runtime":false},
   "bundle/test/modules/pear-full-square/mrepo-base-request": {"protocol":"bundle","action":"test/modules/pear-full-square/mrepo-base-request","handler":null,"input":"none","output":"report","description":"The module pear-full-square/mrepo-base-request: its own tests.","build":true,"runtime":false},
@@ -86,6 +116,30 @@ const HANDLERS = {
   "cpi/wip/close": () => import("./modules/pear-full-square/base-engineering-cpi/index.js"),
   "cpi/wip/pull": () => import("./modules/pear-full-square/base-engineering-cpi/index.js"),
   "cpi/wip/take": () => import("./modules/pear-full-square/base-engineering-cpi/index.js"),
+  "cpi-plan/add": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/close": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/next": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/platform-state": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/pull": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/sources-list": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/sources-prune": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/sources": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-plan/take": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
+  "cpi-task/check": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/close": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/commit": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/integrate": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/log": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/measure": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/next": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/open": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/publish": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/push": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/route": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/setup": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/test": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/update-base": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
+  "cpi-task/update": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
 }
 
 // What a target runs: its units (a set, /test/modules, a unit); null: none.
@@ -172,20 +226,56 @@ function execOf (protocol, action, level = 'info') {
   return new Proxy({ log, step }, {
     get (given, k) {
       if (typeof k !== 'string' || k === 'then' || k in given) return given[k]
-      throw new Error(`exec.${k}: not given here, a standalone run's exec has log and step only`)
+      throw new Error(`exec.${k}: not given here, a standalone run's exec has log, step and run only`)
     }
   })
+}
+
+// A request made inside another (exec.run): its exec the outer one's, its
+// entries under the outer target's protocol and action, its own target
+// inside the event (<protocol>.<action>.<target>.<event>); the rest the
+// outer exec's.
+// log: its entries the outer exec's, its target inside the event
+const nested = (exec, target) => new Proxy({
+  log: (lvl, event, line) => exec.log(lvl, `${target}.${event}`, line),
+  step: (event, line, fn, lvl) => exec.step(`${target}.${event}`, line, fn, lvl)
+}, { get: (own, k) => k in own ? own[k] : exec[k] })
+// A handler's exec: the one given (the caller's, else the command line's),
+// wrapped, its members its own (log, step, kept), run(words) added: the
+// bundle's own dispatch of <protocol>/<action> <args> [--x=y], its words
+// as on the command line, a record only (a / form, a line: thrown); --log
+// refused, the level the outer exec's; the outer request's dryRun carried
+// into it (a record declaring dryRun given it, any other the record said,
+// nothing run); what it says returned, { message, attachments }, a
+// refusal or a failure thrown, its message the answer's.
+// log: its entries the given exec's, a request inside it through nested
+function withRun (exec, dryRun = false) {
+  const run = async words => {
+    if (!Array.isArray(words)) throw new Error('exec.run(words): its words an array, <protocol>/<action> [args] [--x=y]')
+    const [target, ...rest] = words
+    if (!isRecord(target)) throw new Error(`exec.run: ${target ?? 'no target'}, not a record: a request reaches a record only, <protocol>/<action>`)
+    if (rest.some(w => w === '--log' || w.startsWith('--log='))) throw new Error(`exec.run: ${target}, --log refused: a request inside another logs at the outer exec\'s level`)
+    const p = parsed(rest)
+    const a = await answerFor(target, { ...p, dryRun: dryRun || p.dryRun, exec: nested(wrapped, target), imported: true })
+    if (!a.ok) throw new Error(a.message)
+    return { message: a.message, attachments: a.attachments }
+  }
+  const wrapped = new Proxy({}, { get: (none, k) => k === 'run' ? run : exec[k] })
+  return wrapped
 }
 
 // A target in the protocol/action form answered: refused (an unknown --log
 // level, bundle/ not a dry run, no such record, not build under HAICC_BUILD, bundle/deploy without
 // deploy.js or a folder, bundle/run imported), a dry run (the targets
 // attached: bundle/ every record, its flags, then the / forms; a test its
-// units; else the record), or run: a test its units, each its own process
+// units; a record declaring dryRun its handler's; else the record), or
+// run: a test its units, each its own process
 // (its unit lines through print), its result attached as report, its names
 // in the form called; bundle/deploy the package unpacked (its steps through
-// print); a declared handler, fn(exec, form), its message and attachments
-// (a text: its message), a throw not ok, its message the error's.
+// print); a declared handler, fn(exec, form), exec wrapped (withRun), form
+// { protocol, action, uri, args, flags }, dryRun in it where its record
+// declares it (a dry run of such a record its handler's), its message and
+// attachments (a text: its message), a throw not ok, its message the error's.
 async function answerFor (target, { args = [], flags = {}, exec = null, dryRun = false, print = null, env = null, level = 'info', imported = false }) {
   if (!LEVELS.includes(level)) return refusal(target, `Refused: --log=${level}, not a level: ${LEVELS.join(', ')}.`)
   if (target === 'bundle/') {
@@ -213,7 +303,8 @@ async function answerFor (target, { args = [], flags = {}, exec = null, dryRun =
     const message = failed.length ? [`Failed: ${target}, ${failed.length} of ${counted}.`, ...failed.map(u => `${u.unit}: ${u.failures.map(failureLine).join('; ') || 'failed'}`)].join('\n') : `Passed: ${target}, ${counted}.`
     return answer(target, report.ok, message, [{ name: 'report', type: 'report', value: report }])
   }
-  if (dryRun) return answer(target, true, `Dry run: ${target}, nothing run.`, [{ name: 'targets', type: 'targets', value: [r] }])
+  // a dry run: a record declaring dryRun its handler's, the others the record said
+  if (dryRun && !r.dryRun) return answer(target, true, `Dry run: ${target}, nothing run.`, [{ name: 'targets', type: 'targets', value: [r] }])
   if (target === 'bundle/run' && imported) return refusal(target, 'Refused: bundle/run is a program, run from the command line, not imported.')
   if (target === 'bundle/deploy') {
     const [folder] = args
@@ -229,7 +320,7 @@ async function answerFor (target, { args = [], flags = {}, exec = null, dryRun =
   try {
     const m = await HANDLERS[target]()
     const fn = m[r.handler.slice(r.handler.lastIndexOf('/') + 1)]
-    const a = await fn(exec ?? execOf(r.protocol, r.action, level), { protocol: r.protocol, action: r.action, uri: ['.'], args, flags })
+    const a = await fn(withRun(exec ?? execOf(r.protocol, r.action, level), dryRun), { protocol: r.protocol, action: r.action, uri: ['.'], args, flags, ...(r.dryRun ? { dryRun } : {}) })
     return typeof a === 'string' ? answer(target, true, a) : answer(target, true, a?.message ?? '', a?.attachments ?? [])
   } catch (err) {
     // catch: what the handler threw, or its module failing to load: not ok, its message the answer's
