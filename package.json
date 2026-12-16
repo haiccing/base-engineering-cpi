@@ -23,7 +23,7 @@
   ],
   "signoff": {
     "package": { "date": "2026-12-16", "commit": "c1cc3d1f961f04a30e74561398f5e366f86b0a43" },
-    "integration": { "date": "2026-12-15", "commit": "2c577c37c63e58a68a8a2cd7dec4f1d33cc449b9" },
+    "integration": { "date": "2026-12-16", "commit": "c1cc3d1f961f04a30e74561398f5e366f86b0a43" },
     "regression": null
   }
 }
