@@ -26,7 +26,7 @@
     "CPI's scripts apart from the package until cpi-switch-over: CPI runs on its scripts/, their functionality and their lib/ the cpi-task and cpi-plan handlers' too, and the protocol cpi kept beside them; the same work twice, a known conflict with One concern, one place: a fix made twice until CPI runs from the handlers, its scripts and cpi retired."
   ],
   "signoff": {
-    "package": { "date": "2026-12-16", "commit": "c1cc3d1f961f04a30e74561398f5e366f86b0a43" },
+    "package": { "date": "2026-12-16", "commit": "3c15de59e36bedad5ebd8f7d21613444653d5519" },
     "integration": { "date": "2026-12-16", "commit": "c1cc3d1f961f04a30e74561398f5e366f86b0a43" },
     "regression": null
   }
