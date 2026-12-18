@@ -1,10 +1,11 @@
 # test/specific/
 
-The package's own tests: its principal modules loading, the three, their entries the dispatcher's records.
-
-Named in no set: the dispatcher finds each folder here, a test in
-`validate` and `full`.
+The package's own tests.
 
 ## Links
 
 - [principal](principal/)
+
+## Tests
+
+- **In the sets**: each folder here is a test in `validate` and `full`, found by the dispatcher.

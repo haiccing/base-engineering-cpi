@@ -1,4 +1,4 @@
-// push: cpi-task/push <org>/<package> <signed-off commit>, local's (README.md
+// push: cpi/task/push <org>/<package> <signed-off commit>, local's (README.md
 // beside it): from the layer's root, the signed-off change of a package of
 // the task and of the additional repositories, each into its repository,
 // each against its base in workspace/bases.json: the copy at the
@@ -10,16 +10,16 @@
 // pushed:
 //   each module the package carries: its copy at the signed-off commit
 //     against its repository's main, as is (lib/modules.js); the same,
-//     skipped; unchanged from its base, skipped; else code only in the
-//     package's principal modules, its main its base
+//     skipped; unchanged from its base, skipped; else changed, any module
+//     the package carries, its main its base
 //   each additional repository changed: its main its base, or the change
 //     there already (a rerun); one with no commit (a new one) as at its
 //     base, git's empty tree, local's copy an empty clone
 //   the package: its main its base, or this task's signoff.package there
 //     already (a rerun)
-// A main moved on from its base thrown, named (cpi-task/update-base; a
-// module, cpi-task/update); a repository with no base thrown, the work
-// cannot be done without it. The info check not here: cpi-task/commit's,
+// A main moved on from its base thrown, named (cpi/task/update-base; a
+// module, cpi/task/update); a repository with no base thrown, the work
+// cannot be done without it. The info check not here: cpi/task/commit's,
 // its one place.
 // Then each changed module's copy written over its repository as is (its
 // tracked files replaced; what local's copy ignores left), committed,
@@ -35,18 +35,18 @@
 // each copy then back to origin/main (with no commit on GitHub, empty
 // again).
 import process from 'bare-process'
-import { readFileSync, existsSync, lstatSync, openSync, closeSync, mkdtempSync, mkdirSync, rmSync } from 'bare-fs'
+import { openSync, closeSync, mkdtempSync, mkdirSync, rmSync } from 'bare-fs'
 import { spawnSync } from 'bare-subprocess'
-import { inLayer, read, run, git, cpiOf, packages, bases, carried, additional, codeOf, changesAgainst, baseRepo, carriesCode, copyOf, pushCopy, resetCopy, mainOf, same, differing, writeSignoff } from 'base-engineering-cpi'
+import { inLayer, read, run, git, cpiOf, packages, bases, carried, additional, changesAgainst, baseRepo, carriesCode, copyOf, pushCopy, resetCopy, mainOf, same, writeSignoff } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-task/push <org>/<package> <signed-off commit> | --also-only <signed-off commit> [--dry-run]'
+const USAGE = 'cpi/task/push <org>/<package> <signed-off commit> | --also-only <signed-off commit> [--dry-run]'
 const NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/
 
 // The form's arguments: a package and the signed-off commit, or with
 // --also-only the commit alone; -> what is wrong, or null.
 function usageOf (args, flags) {
-  const unknown = Object.keys(flags).filter(k => k !== 'also-only')
-  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi-task/push`
+  const unknown = Object.keys(flags).filter(k => !['also-only', 'dry-run'].includes(k))
+  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/push`
   if (flags['also-only'] !== undefined && flags['also-only'] !== true) return '--also-only takes no value'
   const alsoOnly = flags['also-only'] === true
   const want = alsoOnly ? 1 : 2
@@ -104,16 +104,9 @@ function pushing ({ cpi, signedFull, base, tmp }) {
     run('sh', ['-c', `git -C "${at}" archive ${commit} | tar -x -C "${to}"`])
     return to
   }
-  // Two folders' differences that are code (lib/modules.js's differing,
-  // lib/info.js's codeOf), as is; a file's text, none for a link or a
-  // file not there.
-  const codeOfFolders = (a, b) => {
-    const text = (d, p) => existsSync(`${d}/${p}`) && lstatSync(`${d}/${p}`).isFile() ? readFileSync(`${d}/${p}`, 'utf8') : null
-    return differing(a, b).filter(p => codeOf(p, text(a, p), text(b, p)))
-  }
   // A repository's copy at the signed-off commit changed from its base.
   const changed = (repo, sub) => changesAgainst(baseRepo(repo, base[repo], cpi), base[repo], sub, signedFull).length > 0
-  return { touched, extract, already, applyDiff, clone, cloneAt, codeOfFolders, changed }
+  return { touched, extract, already, applyDiff, clone, cloneAt, changed }
 }
 
 // The checks, before anything is pushed: -> { modules, alsoAt, pkgAt,
@@ -122,48 +115,45 @@ function checked ({ name, dir, label, base, signedFull, cpi }, p) {
   const moved = (r, main, how) => { throw new Error(`${r}: its main ${main} moved on from its base ${base[r]}; the copy brought up to date first: ${how}`) }
   // Each module the package carries: already its repository's main (a
   // rerun, or not changed), or unchanged from its base (its repository
-  // moved on since update), skipped; else changed: code only in the
-  // package's principal modules, info in any; its main its base.
-  const principal = name ? JSON.parse(git('show', `${signedFull}:${dir}/package.json`)).principal || [] : []
+  // moved on since update), skipped; else changed, its main its base.
   const modules = []
   for (const m of name ? carried(name, signedFull) : []) {
     const copy = p.extract(`${dir}/modules/${m}`, `${p.tmp}/copy/${m}`)
     const at = p.clone(m)
     if (same(copy, p.cloneAt(m, at, 'HEAD'))) continue
-    if (!base[m]) throw new Error(`${m}: changed, no base in workspace/bases.json (cpi-task/update)`)
+    if (!base[m]) throw new Error(`${m}: changed, no base in workspace/bases.json (cpi/task/update)`)
     const was = p.cloneAt(m, at, base[m])
     if (same(copy, was)) continue
-    const code = principal.includes(m) ? [] : p.codeOfFolders(was, copy)
-    if (code.length) throw new Error(`${m}: code changed in a module not the package's principal (info only): ${code.join(', ')}`)
     const main = run('git', ['-C', at, 'rev-parse', 'HEAD'])
-    if (main !== base[m]) moved(m, main, `cpi-task/update ${name}`)
+    if (main !== base[m]) moved(m, main, `cpi/task/update ${name}`)
     modules.push({ module: m, copy, at })
   }
   // Each additional repository changed from its base: its main its base
   // (with no commit, the empty tree), or the change there already (a rerun).
   const alsoAt = []
   for (const r of additional(signedFull)) {
-    if (!base[r]) throw new Error(`${r}: no base in workspace/bases.json (cpi-task/setup ${r} --also)`)
+    if (!base[r]) throw new Error(`${r}: no base in workspace/bases.json (cpi/task/setup ${r} --also)`)
     const sub = `workspace/also/${r}`
     if (!p.changed(r, sub)) continue
     alsoAt.push({ repo: r, at: p.clone(r), sub, coded: carriesCode(r, cpi) })
   }
   for (const { repo, at, sub } of alsoAt) {
     const main = mainOf(at)
-    if (main !== base[repo] && !p.already(repo, at, sub)) moved(repo, main, `cpi-task/update-base ${repo}`)
+    if (main !== base[repo] && !p.already(repo, at, sub)) moved(repo, main, `cpi/task/update-base ${repo}`)
   }
   // The package: its main its base, or this task's signoff.package there
   // already (a rerun: the package done).
   const pkgAt = name && p.clone(name)
   const pkgMain = name && run('git', ['-C', pkgAt, 'rev-parse', 'HEAD'])
   const pkgDone = Boolean(name) && pkgMain !== base[name] && run('git', ['-C', pkgAt, 'log', '-1', '--format=%s']).startsWith(`${label}: signoff.package, `)
-  if (name && pkgMain !== base[name] && !pkgDone) moved(name, pkgMain, `cpi-task/update-base ${name}`)
+  if (name && pkgMain !== base[name] && !pkgDone) moved(name, pkgMain, `cpi/task/update-base ${name}`)
   return { modules, alsoAt, pkgAt, pkgMain, pkgDone }
 }
 
-export async function push (exec, { args = [], flags = {}, dryRun = false } = {}) {
+export async function push (exec, { args = [], flags = {} } = {}) {
   const wrong = usageOf(args, flags)
   if (wrong) throw new Error(`${USAGE}: ${wrong}`)
+  const dryRun = flags['dry-run'] === true
   const alsoOnly = flags['also-only'] === true
   const [name, signed] = alsoOnly ? [null, args[0]] : args
   inLayer('.')
@@ -244,7 +234,7 @@ export async function push (exec, { args = [], flags = {}, dryRun = false } = {}
     const said = dryRun
       ? `Dry run: ${what}, signed off at ${signedFull.slice(0, 7)}: would push ${parts.join('; ')}; each copy back to origin/main, nothing pushed.`
       : `Pushed: ${what}, signed off at ${signedFull.slice(0, 7)}: ${parts.join('; ')}.`
-    exec.log('info', dryRun ? 'dry-run' : 'pushed', said)
+    exec.log('info', dryRun ? 'dryRun' : 'pushed', said)
     return { message: said, attachments: [{ name: 'push', type: 'push', value: out }] }
   } finally { rmSync(tmp, { recursive: true, force: true }) }
 }

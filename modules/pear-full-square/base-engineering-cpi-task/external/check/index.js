@@ -1,4 +1,4 @@
-// check: cpi-task/check, the format only (README.md beside it): the list's
+// check: cpi/task/check, the format only (README.md beside it): the list's
 // lines, the log's entries, each entry's shape checked itself; the list's
 // validity the task leader's, judged by no tool.
 import { readFileSync, existsSync } from 'bare-fs'
@@ -20,7 +20,7 @@ function problemsOf (text) {
 }
 
 // The log's entries, each its shape checked here, its job (the reads
-// cpi-task's handlers share not checking again): one not, thrown, named by
+// cpi/task's handlers share not checking again): one not, thrown, named by
 // its line.
 function shapeOf (log, name) {
   return parseEntries(log, name).map((e, k) => {

@@ -1,15 +1,6 @@
 # external/
 
-The module's actions, each a handler of the protocol `cpi-task`, run on a task's layer.
-
-Each `fn(exec, form)`, its name the action's: the execution context
-first, then the form, `{ protocol, action, uri, args, flags }`. Each
-logs through `exec.log` and `exec.step` and answers in natural
-language, the outcome first; a failure thrown. One action reaching
-another by request, `exec.run(words)`, never a function call:
-`cpi-task/commit`'s done, a request to `cpi-task/log`. `push`,
-`integrate` and `publish` local's, each with its dry run, `dryRun` in
-its form.
+The module's handlers, one per action of `cpi/task`.
 
 ## Links
 
@@ -28,3 +19,9 @@ its form.
 - [push](push/)
 - [integrate](integrate/)
 - [publish](publish/)
+
+## Handlers
+
+- **A handler**: `fn(exec, form)`, named for its action, the form `{ protocol, action, uri, args, flags }`.
+- **Logging**: through `exec.log` and `exec.step`, its events in JS style.
+- **Its answer**: in natural language, the outcome first, a failure thrown.

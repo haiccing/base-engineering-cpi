@@ -1,4 +1,4 @@
-// test: cpi-task/test <org>/<package>, a package of the task pre-released
+// test: cpi/task/test <org>/<package>, a package of the task pre-released
 // (README.md beside it), from the layer's root: baseline and package-test.
 // Each module the package carries that another of the task's packages
 // carries too, their copies equal (lib/modules.js's same), so the root's
@@ -13,11 +13,12 @@
 // module copies, modules/README.md, third-party.json, test-reports/) is
 // pushed with it. A unit failing, thrown, its totals said. The argument a
 // package of the task (lib/workspace.js's packages). The info check not
-// here: cpi-task/commit's, its one place.
+// here: cpi/task/commit's, its one place. --dry-run: the checks, nothing
+// seeded, built or run.
 import process from 'bare-process'
 import { inLayer, cpiOf, packages, carried, same, listOf, seedBuild, workspaceRoot, preRelease, readJson } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-task/test <org>/<package>'
+const USAGE = 'cpi/task/test <org>/<package>'
 
 // The modules the package carries that another package carries too, their
 // copies not equal: -> ['<module> (<other package>)', ...].
@@ -32,8 +33,8 @@ function totalsOf (res) {
 }
 
 export async function test (exec, { args = [], flags = {} } = {}) {
-  const unknown = Object.keys(flags)
-  if (args.length !== 1 || unknown.length) throw new Error(`${USAGE}: ${unknown.length ? `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi-task/test` : args.length ? `${args.length} arguments, one package` : 'no package given'}`)
+  const unknown = Object.keys(flags).filter(k => k !== 'dry-run' || flags[k] !== true)
+  if (args.length !== 1 || unknown.length) throw new Error(`${USAGE}: ${unknown.length ? `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/test` : args.length ? `${args.length} arguments, one package` : 'no package given'}`)
   const name = args[0]
   inLayer('.')
   const cpi = cpiOf('.')
@@ -42,6 +43,11 @@ export async function test (exec, { args = [], flags = {} } = {}) {
   const work = `${process.cwd()}/workspace`
   const unequal = await exec.step('copies', u => u.length ? `${u.length} carried module copies not equal.` : 'Each module carried by another package too, its copies equal.', () => unequalOf(work, name, pkgs))
   if (unequal.length) throw new Error(`${name}: module copies not equal across the task's packages: ${unequal.join(', ')}`)
+  if (flags['dry-run'] === true) {
+    const said = `Dry run: ${name} would be pre-released over the workspace and its full set run; nothing seeded, built or run.`
+    exec.log('info', 'dryRun', said)
+    return { message: said, attachments: [{ name: 'test', type: 'test', value: { package: name, ok: null, content: null, units: null, tests: null, asserts: null, failed: [] } }] }
+  }
   await exec.step('seed', `${work}/build seeded from sources/release/.`, () => seedBuild(`${work}/build`, name.split('/')[0], listOf(work, name).filter(p => p !== name), cpi))
   const root = await exec.step('root', 'The workspace its root.', () => workspaceRoot(exec, name, cpi))
   const pre = await exec.step('prerelease', p => `${name} pre-released, ok ${p.ok}.`, () => preRelease(exec, work, name, root, cpi))

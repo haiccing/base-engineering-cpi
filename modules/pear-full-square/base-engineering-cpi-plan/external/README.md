@@ -1,12 +1,6 @@
 # external/
 
-The module's actions, each a handler of the protocol `cpi-plan`, run on a CPI checkout's main.
-
-Each `fn(exec, form)`, its name the action's: the execution context
-first, then the form, `{ protocol, action, uri, args, flags }`,
-`dryRun` in it where its record declares it (`sources-list`). Each
-logs through `exec.log` and `exec.step` and answers in natural
-language, the outcome first; a failure thrown.
+The module's handlers, one per action of `cpi/plan`.
 
 ## Links
 
@@ -19,3 +13,9 @@ language, the outcome first; a failure thrown.
 - [sources-list](sources-list/)
 - [sources-prune](sources-prune/)
 - [platform-state](platform-state/)
+
+## Handlers
+
+- **A handler**: `fn(exec, form)`, named for its action, the form `{ protocol, action, uri, args, flags }`.
+- **Logging**: through `exec.log` and `exec.step`, its events in JS style.
+- **Its answer**: in natural language, the outcome first, a failure thrown.

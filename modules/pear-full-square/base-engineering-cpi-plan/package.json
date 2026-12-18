@@ -1,11 +1,11 @@
 {
   "name": "base-engineering-cpi-plan",
   "version": "0.1.0",
-  "description": "Module: the protocol cpi-plan's handlers, the planning list's actions on CPI's main: the next task, the backlog and wip/, CPI's sources; the shared code base-engineering-cpi's.",
+  "description": "The handlers of the protocol cpi/plan: the planning list's actions on CPI's main.",
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "brittle-bare test/*.test.js"
+    "test": "brittle-bare test/*/*.test.js"
   },
   "license": "MIT",
   "devDependencies": {

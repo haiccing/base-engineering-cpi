@@ -1,4 +1,4 @@
-// platform-state: cpi-plan/platform-state, the Platform State Report, CPI's
+// platform-state: cpi/plan/platform-state, the Platform State Report, CPI's
 // (README.md beside it): the platform's state read from CPI's sources/ and
 // cached beside them, in sources/platform-state/, written anew each run: a
 // working folder, no state. Read from:
@@ -6,7 +6,7 @@
 //                  (base-engineering-cpi's orgsWith), each by name, sorted
 //   code/          every package in their folders whatever its status (a
 //                  folder with a package.json), the modules (the root's
-//                  package.json's workspaces, written by cpi-plan/sources)
+//                  package.json's workspaces, written by cpi/plan/sources)
 //   haicc/pins     the platforms (platformsOf)
 // The records, plain JSON, untyped, no envelope:
 //   state.json     { made, organisations, platforms, statuses, packages,
@@ -34,11 +34,12 @@
 //                  when it was made, the organisations, platforms and
 //                  statuses, a table of packages, a table of modules, then
 //                  the problems
-// Each by name, sorted. Problems said, warned, not failed.
+// Each by name, sorted. Problems said, warned, not failed. --dry-run: the
+// sources read, nothing written.
 import { readFileSync, writeFileSync, readdirSync, existsSync, lstatSync, mkdirSync, rmSync } from 'bare-fs'
 import { cpiOf, sourcesOf, readJson, orgsWith, listOf, platformsOf, differing, codeOf } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-plan/platform-state [--at=<CPI checkout>]'
+const USAGE = 'cpi/plan/platform-state [--at=<CPI checkout>]'
 const byName = (a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0
 const isDir = p => lstatSync(p).isDirectory()
 
@@ -182,15 +183,16 @@ export async function platformState (exec, { args = [], flags = {} } = {}) {
   const sources = sourcesOf(cpi)
   const out = `${sources}/platform-state`
   const state = await exec.step('read', s => `The sources read: ${s.packages.length} packages, ${s.modules.length} modules.`, () => stateOf(cpi, sources))
-  await exec.step('write', `${out}: state.json and report.md written anew.`, () => {
+  const dryRun = flags['dry-run'] === true
+  if (!dryRun) await exec.step('write', `${out}: state.json and report.md written anew.`, () => {
     rmSync(out, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })
     writeFileSync(`${out}/state.json`, JSON.stringify(state, null, 2) + '\n')
     writeFileSync(`${out}/report.md`, markdownOf(state))
   })
   if (state.problems.length) exec.log('warn', 'problems', `${state.problems.length} ${state.problems.length === 1 ? 'problem' : 'problems'}: ${state.problems.join('; ')}.`)
-  const value = { written: out, packages: state.packages.length, modules: state.modules.length, problems: state.problems.length }
-  const said = `The Platform State Report written: ${out}, ${value.packages} packages, ${value.modules} modules, ${value.problems} ${value.problems === 1 ? 'problem' : 'problems'}.`
-  exec.log('info', 'said', said)
+  const value = { written: dryRun ? null : out, packages: state.packages.length, modules: state.modules.length, problems: state.problems.length }
+  const said = `${dryRun ? `Dry run: the Platform State Report would be written: ${out}` : `The Platform State Report written: ${out}`}, ${value.packages} packages, ${value.modules} modules, ${value.problems} ${value.problems === 1 ? 'problem' : 'problems'}${dryRun ? '; nothing written' : ''}.`
+  exec.log('info', dryRun ? 'dryRun' : 'said', said)
   return { message: said, attachments: [{ name: 'platform-state', type: 'platform-state', value }] }
 }

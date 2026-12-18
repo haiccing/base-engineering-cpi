@@ -1,7 +1,7 @@
-// publish: cpi-task/publish <org>/<package>, local's, with gh (README.md
+// publish: cpi/task/publish <org>/<package>, local's, with gh (README.md
 // beside it): from the layer's root, a package of the task released on its
 // own, in its own repository (base-docs-hdlc, "Released on its own"), its
-// build in workspace/build/ (its cpi-task/integrate run just before: the
+// build in workspace/build/ (its cpi/task/integrate run just before: the
 // build its own); a task's packages each so, in push's order. Its main
 // read from the package's repository itself, local's own copy
 // (lib/repos.js's copyOf, synced with GitHub): its signoff.package the
@@ -21,12 +21,13 @@ import { writeFileSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'bare-
 import { spawnSync } from 'bare-subprocess'
 import { inLayer, run, cpiOf, packages, copyOf, readJson, entriesOf } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-task/publish <org>/<package> [--dry-run]'
+const USAGE = 'cpi/task/publish <org>/<package> [--dry-run]'
 
-// The form's arguments: one package, no flag; -> what is wrong, or null.
+// The form's arguments: one package, no flag but --dry-run; -> what is
+// wrong, or null.
 function usageOf (args, flags) {
-  const unknown = Object.keys(flags)
-  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi-task/publish`
+  const unknown = Object.keys(flags).filter(k => k !== 'dry-run' || flags[k] !== true)
+  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/publish`
   if (args.length !== 1) return args.length ? `${args.length} arguments, one package` : 'no package given'
   return null
 }
@@ -60,9 +61,10 @@ const installerRelease = (name, main, commit, tag) => staged(tmp => {
   gh('release', 'create', tag, '-R', name, '--target', commit, '--latest', '--title', tag, '--notes', `${name} at ${commit}`, `${tmp}/haicc-install.sh`)
 })
 
-export async function publish (exec, { args = [], flags = {}, dryRun = false } = {}) {
+export async function publish (exec, { args = [], flags = {} } = {}) {
   const wrong = usageOf(args, flags)
   if (wrong) throw new Error(`${USAGE}: ${wrong}`)
+  const dryRun = flags['dry-run'] === true
   const name = args[0]
   inLayer('.')
   const cpi = cpiOf('.')
@@ -74,7 +76,7 @@ export async function publish (exec, { args = [], flags = {}, dryRun = false } =
   // Its main, the commit push pushed: local's own copy, synced with GitHub.
   const main = await exec.step('main', m => `${name}'s main, local's copy ${m}.`, () => copyOf(name, cpi))
   const commit = readJson(`${main}/package.json`).signoff?.package?.commit
-  if (!commit) throw new Error(`${name}: no signoff.package on its main, nothing to release (cpi-task/push)`)
+  if (!commit) throw new Error(`${name}: no signoff.package on its main, nothing to release (cpi/task/push)`)
   const tag = `r-${commit.slice(0, 7)}`
   const there = await exec.step('release', t => `${name}: ${tag} ${t ? 'there already' : 'not there'}.`, () => has('release', 'view', tag, '-R', name))
 
@@ -86,7 +88,7 @@ export async function publish (exec, { args = [], flags = {}, dryRun = false } =
     if (!dryRun && !there) await exec.step('create', `${name}: ${tag} created, latest.`, () => installerRelease(name, main, commit, tag))
   } else {
     const entry = entriesOf(build, org)[name]
-    if (!entry) throw new Error(`${name}: not in workspace/build/, no build to release (cpi-task/integrate)`)
+    if (!entry) throw new Error(`${name}: not in workspace/build/, no build to release (cpi/task/integrate)`)
     plan = { package: name, commit, dryRun, repo: name, tag, assets: [`${pkg}.bundle`, `${pkg}.json`, 'addons.tar'], there }
     if (!dryRun && !there) await exec.step('create', `${name}: ${tag} created, latest.`, () => ownRelease(name, { ...entry, commit }, build, tag))
   }
@@ -97,6 +99,6 @@ export async function publish (exec, { args = [], flags = {}, dryRun = false } =
     : dryRun
       ? `Dry run: ${name}, its release ${tag} would be created on ${name}, target ${commit.slice(0, 7)}, latest, carrying ${assets}; nothing created.`
       : `Released: ${name}, ${tag} on ${name}, target ${commit.slice(0, 7)}, latest, carrying ${assets}.`
-  exec.log('info', there ? 'already' : dryRun ? 'dry-run' : 'released', said)
+  exec.log('info', there ? 'already' : dryRun ? 'dryRun' : 'released', said)
   return { message: said, attachments: [{ name: 'publish', type: 'publish', value }] }
 }

@@ -1,4 +1,4 @@
-// route: cpi-task/route, a route's lines printed, to add directly after the
+// route: cpi/task/route, a route's lines printed, to add directly after the
 // position (README.md beside it): the route its line carries, or one given,
 // or the lines given; a failure's evaluation line (--evaluate), the route's
 // lines then after it while it is not yet logged. Nothing written: the task

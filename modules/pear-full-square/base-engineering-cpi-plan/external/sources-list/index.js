@@ -1,4 +1,4 @@
-// sources-list: cpi-plan/sources-list --message=<text>, local's (its gh lists
+// sources-list: cpi/plan/sources-list --message=<text>, local's (its gh lists
 // an organisation's repositories, a cloud session's cannot) (README.md
 // beside it): the sources list's code rewritten, the non-archived
 // repositories of the organisations (orgs.json, every role), a profile
@@ -11,7 +11,7 @@ import { writeFileSync } from 'bare-fs'
 import { join } from 'bare-path'
 import { SOURCES_JSON, ROLES, cpiOf, orgsWith, readJson, run, unpushed, commitFiles, commitLeft, pushTo, pushAgain } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-plan/sources-list --message=<text> [--at=<CPI checkout>] [--dry-run]'
+const USAGE = 'cpi/plan/sources-list --message=<text> [--at=<CPI checkout>] [--dry-run]'
 const PAGE = 100
 
 // An organisation's repositories, non-archived, a profile repository left
@@ -27,7 +27,8 @@ function reposOf (org) {
 
 const commits = n => `${n} ${n === 1 ? 'commit' : 'commits'}`
 
-export async function sourcesList (exec, { args = [], flags = {}, dryRun = false } = {}) {
+export async function sourcesList (exec, { args = [], flags = {} } = {}) {
+  const dryRun = flags['dry-run'] === true
   if (args.length) throw new Error(`${USAGE}: no arguments, ${args.length} given`)
   if (typeof flags.message !== 'string' || !flags.message.trim()) throw new Error(`${USAGE}: no message given, the commit's`)
   const cpi = cpiOf(typeof flags.at === 'string' ? flags.at : '.')
@@ -50,7 +51,7 @@ export async function sourcesList (exec, { args = [], flags = {}, dryRun = false
     const said = changed
       ? `Dry run: ${SOURCES_JSON} would be written, ${change}; committed with the message given and pushed to origin's main; nothing written.`
       : `Dry run: ${SOURCES_JSON} unchanged, ${code.length} repositories; ${again.length ? again.join(', then ') : 'nothing to commit or push'}; nothing written.`
-    exec.log('info', 'dry-run', said)
+    exec.log('info', 'dryRun', said)
     return { message: said, attachments: [{ name: 'sources-list', type: 'sources-list', value }] }
   }
 

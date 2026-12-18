@@ -1,39 +1,26 @@
 {
   "package": "haiccing/base-engineering-cpi",
-  "content": "b43a755bdc362f35d7eb909096f95f601a0022ec2c474abea49937171937c403",
+  "content": "46636abe199ac2feeb954e27d49384904e10d1c930102a5a0cc06c21faf904ab",
   "bare": "v1.40.0",
-  "date": "2026-12-16T18:17:03.692Z",
+  "date": "2026-12-18T05:50:27.033Z",
   "set": "full",
   "ok": true,
   "units": [
     {
-      "unit": "bundle/test/principal",
+      "unit": "bundle/test principal",
       "ok": true,
       "tests": {
-        "passed": 2,
-        "total": 2
+        "passed": 4,
+        "total": 4
       },
       "asserts": {
-        "passed": 103,
-        "total": 103
+        "passed": 127,
+        "total": 127
       },
       "failures": []
     },
     {
-      "unit": "bundle/test/info",
-      "ok": true,
-      "tests": {
-        "passed": 1,
-        "total": 1
-      },
-      "asserts": {
-        "passed": 2,
-        "total": 2
-      },
-      "failures": []
-    },
-    {
-      "unit": "bundle/test/code",
+      "unit": "bundle/test info",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -46,7 +33,20 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/mrepo",
+      "unit": "bundle/test code",
+      "ok": true,
+      "tests": {
+        "passed": 1,
+        "total": 1
+      },
+      "asserts": {
+        "passed": 2,
+        "total": 2
+      },
+      "failures": []
+    },
+    {
+      "unit": "bundle/test mrepo",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -59,7 +59,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/package",
+      "unit": "bundle/test package",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -72,59 +72,59 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/base-engineering-cpi",
+      "unit": "bundle/test modules/pear-full-square/base-engineering-cpi",
       "ok": true,
       "tests": {
-        "passed": 136,
-        "total": 136
+        "passed": 90,
+        "total": 90
       },
       "asserts": {
-        "passed": 817,
-        "total": 817
+        "passed": 653,
+        "total": 653
       },
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/base-engineering-cpi-plan",
+      "unit": "bundle/test modules/pear-full-square/base-engineering-cpi-plan",
       "ok": true,
       "tests": {
-        "passed": 35,
-        "total": 35
+        "passed": 42,
+        "total": 42
       },
       "asserts": {
-        "passed": 218,
-        "total": 218
+        "passed": 247,
+        "total": 247
       },
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/base-engineering-cpi-task",
+      "unit": "bundle/test modules/pear-full-square/base-engineering-cpi-task",
       "ok": true,
       "tests": {
-        "passed": 54,
-        "total": 54
+        "passed": 61,
+        "total": 61
       },
       "asserts": {
-        "passed": 289,
-        "total": 289
+        "passed": 318,
+        "total": 318
       },
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/base-package-builder",
+      "unit": "bundle/test modules/pear-full-square/base-package-builder",
       "ok": true,
       "tests": {
-        "passed": 73,
-        "total": 73
+        "passed": 72,
+        "total": 72
       },
       "asserts": {
-        "passed": 416,
-        "total": 416
+        "passed": 402,
+        "total": 402
       },
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mrepo-base-info",
+      "unit": "bundle/test modules/pear-full-square/mrepo-base-info",
       "ok": true,
       "tests": {
         "passed": 12,
@@ -137,7 +137,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mrepo-base-request",
+      "unit": "bundle/test modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
         "passed": 48,
@@ -150,7 +150,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-avro",
+      "unit": "bundle/test modules/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
         "passed": 12,
@@ -163,7 +163,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-container-document",
+      "unit": "bundle/test modules/pear-full-square/mycelium-container-document",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -176,7 +176,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-git",
+      "unit": "bundle/test modules/pear-full-square/mycelium-git",
       "ok": true,
       "tests": {
         "passed": 163,
@@ -189,7 +189,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-topic-folder",
+      "unit": "bundle/test modules/pear-full-square/mycelium-topic-folder",
       "ok": true,
       "tests": {
         "passed": 10,
@@ -202,7 +202,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-uri",
+      "unit": "bundle/test modules/pear-full-square/mycelium-uri",
       "ok": true,
       "tests": {
         "passed": 22,
@@ -215,7 +215,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-value",
+      "unit": "bundle/test modules/pear-full-square/mycelium-value",
       "ok": true,
       "tests": {
         "passed": 3,
@@ -228,7 +228,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/mycelium-value-json",
+      "unit": "bundle/test modules/pear-full-square/mycelium-value-json",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -241,7 +241,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test/modules/pear-full-square/pkgm-base-check",
+      "unit": "bundle/test modules/pear-full-square/pkgm-base-check",
       "ok": true,
       "tests": {
         "passed": 33,

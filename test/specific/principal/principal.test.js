@@ -1,16 +1,17 @@
 // The package's own test of its principal modules, base-engineering-cpi,
-// base-engineering-cpi-task and base-engineering-cpi-plan: each index.js
-// loading from the package's modules/, each entry it names a record of the
-// package's dispatcher, its handler exported, a record declaring dryRun its
-// dry run reaching its handler (README.md beside it); imported
-// inside the test's body by a literal path, so a module that does not load
-// fails the test, said.
+// base-engineering-cpi-task and base-engineering-cpi-plan (README.md beside
+// it): each index.js loading from the package's modules/; each action of
+// cpi/task and cpi/plan an entry of handlers/mapping.json, build true and
+// runtime false; each entry's handler a function its module exports; every
+// action's dry run, through the package's dispatcher (main.js, --dry-run
+// passed to the handler with the flags), reaching its handler and running
+// nothing. Imported inside the test's body by a literal path, so a module
+// that does not load fails the test, said.
 import test from '../../../modules/node_modules/brittle/index.js'
-import { readFileSync } from '../../../modules/node_modules/bare-fs/index.js'
+import { readFileSync, readdirSync, mkdtempSync, rmSync } from '../../../modules/node_modules/bare-fs/index.js'
+import os from '../../../modules/node_modules/bare-os/index.js'
 
-// The records declaring dryRun, their handlers' dry runs; a record read.
-const DRY_RUN = ['cpi-task/push', 'cpi-task/integrate', 'cpi-task/publish', 'cpi-plan/sources-list']
-const recordOf = target => JSON.parse(readFileSync(new URL(`../../../handlers/${target}.json`, import.meta.url), 'utf8'))
+const mapping = () => JSON.parse(readFileSync(new URL('../../../handlers/mapping.json', import.meta.url), 'utf8'))
 
 const load = () => Promise.all([
   import('../../../modules/pear-full-square/base-engineering-cpi/index.js'),
@@ -18,28 +19,55 @@ const load = () => Promise.all([
   import('../../../modules/pear-full-square/base-engineering-cpi-plan/index.js')
 ])
 
-test('its principal modules load: each index.js, its entries a list', async (t) => {
-  for (const m of await load()) t.ok(Array.isArray(m.ENTRIES), 'its entries, ENTRIES, a list')
+test('its principal modules load from modules/: base-engineering-cpi, base-engineering-cpi-task and base-engineering-cpi-plan', async (t) => {
+  const [cpi, task, plan] = await load()
+  t.is(typeof cpi.append, 'function', 'base-engineering-cpi, its shared code')
+  t.absent('ENTRIES' in cpi, 'base-engineering-cpi, no actions of its own')
+  t.ok(task.ENTRIES.every(k => k.startsWith('cpi/task/')), 'base-engineering-cpi-task, the actions of cpi/task')
+  t.ok(plan.ENTRIES.every(k => k.startsWith('cpi/plan/')), 'base-engineering-cpi-plan, the actions of cpi/plan')
 })
 
-test('its entries: each a record of the dispatcher, its handler exported by its module', async (t) => {
-  const [cpi, task, plan] = await load()
+test('the actions: each cpi/task and cpi/plan action an entry of the mapping, build true and runtime false', async (t) => {
+  const [, task, plan] = await load()
+  const m = mapping()
+  t.alike(Object.keys(m).sort(), [...task.ENTRIES, ...plan.ENTRIES].sort(), 'an entry per action, keyed <protocol>/<action>, no other')
+  t.is(Object.keys(m).length, 24)
+  for (const [key, e] of Object.entries(m)) {
+    t.is(`${e.protocol}/${e.action}`, key, `${key}: its protocol and action its key`)
+    t.alike([e.build, e.runtime], [true, false], `${key}: build true, runtime false`)
+  }
+})
+
+test('their handlers: each entry\'s handler a function its module exports', async (t) => {
+  const [, task, plan] = await load()
+  const modules = { 'pear-full-square/base-engineering-cpi-task': task, 'pear-full-square/base-engineering-cpi-plan': plan }
+  for (const [key, e] of Object.entries(mapping())) {
+    const at = e.handler.lastIndexOf('/')
+    const module = modules[e.handler.slice(0, at)]
+    const own = key.startsWith('cpi/task/') ? task : plan
+    t.ok(module === own, `${key}: its handler in ${own === task ? 'base-engineering-cpi-task' : 'base-engineering-cpi-plan'}`)
+    t.is(typeof module?.[e.handler.slice(at + 1)], 'function', `${key}: its handler, ${e.handler}, exported`)
+  }
+})
+
+test('dry runs: every action\'s dry run reaches its handler and runs nothing', async (t) => {
   const { run } = await import('../../../main.js')
-  t.alike(cpi.ENTRIES, ['cpi/next', 'cpi/list/route', 'cpi/list/check', 'cpi/measure', 'cpi/wip/take', 'cpi/wip/pull', 'cpi/wip/close'])
-  t.alike(task.ENTRIES, ['cpi-task/next', 'cpi-task/route', 'cpi-task/check', 'cpi-task/measure', 'cpi-task/log', 'cpi-task/open', 'cpi-task/commit', 'cpi-task/close', 'cpi-task/setup', 'cpi-task/update', 'cpi-task/update-base', 'cpi-task/test', 'cpi-task/push', 'cpi-task/integrate', 'cpi-task/publish'])
-  t.alike(plan.ENTRIES, ['cpi-plan/next', 'cpi-plan/add', 'cpi-plan/take', 'cpi-plan/pull', 'cpi-plan/close', 'cpi-plan/sources', 'cpi-plan/sources-list', 'cpi-plan/sources-prune', 'cpi-plan/platform-state'])
-  for (const [m, name] of [[cpi, 'base-engineering-cpi'], [task, 'base-engineering-cpi-task'], [plan, 'base-engineering-cpi-plan']]) {
-    for (const target of m.ENTRIES) {
-      const a = await run(target, { dryRun: true })
-      // a record declaring dryRun: its dry run its handler's, refused here by
-      // its own usage (no argument, or no message), nothing run; its record
-      // read beside it
-      const declared = DRY_RUN.includes(target)
-      if (declared) t.ok(!a.ok && a.message.startsWith(`${target} `) && recordOf(target).dryRun === true, `${target}: dryRun declared, its dry run reaching its handler, refused by its own usage`)
-      const r = declared ? recordOf(target) : a.attachments[0]?.value?.[0]
-      t.ok((declared || a.ok) && r?.build === true && r?.runtime === false, `${target}: a record, build true, runtime false`)
-      t.is(r?.handler?.split('/').slice(0, 2).join('/'), `pear-full-square/${name}`, `${target}: its handler in ${name}`)
-      t.is(typeof m[r?.handler?.split('/').pop()], 'function', `${target}: its handler, ${r?.handler}, exported`)
+  // a folder of its own, empty, the current one: no layer, no CPI
+  // checkout; nothing written into it by any dry run
+  const dir = mkdtempSync(`${os.tmpdir()}/cpi-principal-`)
+  const here = os.cwd()
+  const exec = { log: () => {}, step: (event, line, fn) => fn() }
+  os.chdir(dir)
+  try {
+    for (const key of Object.keys(mapping())) {
+      const a = await run(key, { dryRun: true, exec })
+      // the dispatcher's own refusal its refused; a handler's answer, its
+      // message or its error's, never refused
+      t.ok(a.target === key && a.refused !== true && !a.message.startsWith('Refused:'), `${key}: its dry run reached its handler (${a.message.split('\n')[0]})`)
     }
+    t.alike(readdirSync(dir), [], 'nothing written, nothing run')
+  } finally {
+    os.chdir(here)
+    rmSync(dir, { recursive: true, force: true })
   }
 })

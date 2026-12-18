@@ -1,14 +1,11 @@
 # handlers/
 
-The package's handler mapping: a record each of its actions, by protocol and action.
+The package's handler mapping: each action joined to its handler, in one file.
 
-Three protocols: `cpi-task`, a task's actions; `cpi-plan`, the planning
-list's; `cpi`, kept as it is until `cpi-switch-over`, the two its
-successors. The records and what they mean: `base-docs-package`,
-"Handler mapping".
+## Mapping
 
-## Links
-
-- [cpi](cpi/)
-- [cpi-task](cpi-task/)
-- [cpi-plan](cpi-plan/)
+- **The file**: `mapping.json`, an entry per action, keyed on `<protocol>/<action>`.
+- **An entry**: protocol, action, input variant, output variant, handler, `build` and `runtime`.
+- **The handler**: `<org>/<module>/<function>`, a function the module exports.
+- **build**: the action runs standalone from the bundle.
+- **runtime**: the action is in the runtime's mapping.

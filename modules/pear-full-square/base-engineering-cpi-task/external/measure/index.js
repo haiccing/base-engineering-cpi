@@ -1,4 +1,4 @@
-// measure: cpi-task/measure, a task's steps measured from its layer's logs,
+// measure: cpi/task/measure, a task's steps measured from its layer's logs,
 // reading only (README.md beside it): its list and step log walked, its tool
 // log (log.jsonl, action.js's) read; per step the time spent, the tool runs
 // and the failures; the entries placed alone, one out of order left out.

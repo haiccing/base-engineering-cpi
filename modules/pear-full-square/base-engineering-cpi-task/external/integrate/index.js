@@ -1,4 +1,4 @@
-// integrate: cpi-task/integrate <org>/<package>, local's (README.md beside
+// integrate: cpi/task/integrate <org>/<package>, local's (README.md beside
 // it): from the layer's root, after the push, a package of the task
 // pre-released from the task's workspace into workspace/build/, and the
 // packages whose minimal install includes it, but itself, deployed from
@@ -6,7 +6,7 @@
 // sign-off, signoff.integration, written into the package's repository
 // and pushed. A task's packages each so, a run each, in push's order;
 // workspace/build/ rebuilt by each run, the package's own build: run again
-// just before its cpi-task/publish. An empty set is not by accident: said,
+// just before its cpi/task/publish. An empty set is not by accident: said,
 // signed off. sources/ as it is, never brought up to date here.
 //   its main        the commit push pushed, its signoff.package, read from
 //                   the package's repository itself: local's own copy
@@ -31,21 +31,23 @@ import process from 'bare-process'
 import { existsSync } from 'bare-fs'
 import { inLayer, read, run, cpiOf, sourcesOf, packages, bases, copyOf, readJson, listOf, packagesHere, seedBuild, workspaceRoot, preRelease, same, pushSignoff } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-task/integrate <org>/<package> [--dry-run]'
+const USAGE = 'cpi/task/integrate <org>/<package> [--dry-run]'
 
-// The form's arguments: one package, no flag; -> what is wrong, or null.
+// The form's arguments: one package, no flag but --dry-run; -> what is
+// wrong, or null.
 function usageOf (args, flags) {
-  const unknown = Object.keys(flags)
-  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi-task/integrate`
+  const unknown = Object.keys(flags).filter(k => k !== 'dry-run' || flags[k] !== true)
+  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/integrate`
   if (args.length !== 1) return args.length ? `${args.length} arguments, one package` : 'no package given'
   return null
 }
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
-export async function integrate (exec, { args = [], flags = {}, dryRun = false } = {}) {
+export async function integrate (exec, { args = [], flags = {} } = {}) {
   const wrong = usageOf(args, flags)
   if (wrong) throw new Error(`${USAGE}: ${wrong}`)
+  const dryRun = flags['dry-run'] === true
   const name = args[0]
   inLayer('.')
   const cpi = cpiOf('.')
@@ -61,7 +63,7 @@ export async function integrate (exec, { args = [], flags = {}, dryRun = false }
   const main = await exec.step('main', m => `${name}'s main, local's copy ${m}.`, () => copyOf(name, cpi))
   const pj = readJson(`${main}/package.json`)
   const commit = pj.signoff?.package?.commit
-  if (!commit) throw new Error(`${name}: no signoff.package on its main, nothing to integrate (cpi-task/push)`)
+  if (!commit) throw new Error(`${name}: no signoff.package on its main, nothing to integrate (cpi/task/push)`)
   if (pj.signoff?.integration?.commit === commit) {
     const said = `${name}: integrated already at ${commit.slice(0, 7)}, its signoff.integration there; nothing done.`
     exec.log('info', 'already', said)
@@ -76,7 +78,7 @@ export async function integrate (exec, { args = [], flags = {}, dryRun = false }
   const sets = `${count(affected.length, 'package', 'packages')} to deploy${affected.length ? ` (${affected.map(a => `${a.package}${a.deployed ? '' : ', no deployed set'}`).join('; ')})` : ''}, ${willRun} ${willRun === 1 ? 'set' : 'sets'} to run`
   if (dryRun) {
     const said = `Dry run: ${name} at ${commit.slice(0, 7)}: ${sets}; nothing run or written.`
-    exec.log('info', 'dry-run', said)
+    exec.log('info', 'dryRun', said)
     return { message: said, attachments: [{ name: 'integrate', type: 'integrate', value: { package: name, commit, dryRun: true, affected, willRun } }] }
   }
 
@@ -94,7 +96,7 @@ export async function integrate (exec, { args = [], flags = {}, dryRun = false }
   const movedOn = Object.keys(bases()).filter(m => existsSync(`${ws}/modules/${m}`) && existsSync(`${code}/${m}/.git`))
     .filter(m => !same(`${ws}/modules/${m}`, `${code}/${m}`))
     .map(m => ({ module: m, main: run('git', ['-C', `${code}/${m}`, 'rev-parse', 'HEAD']) }))
-  if (movedOn.length) exec.log('warn', 'moved-on', `Moved on since the push, not built in: ${movedOn.map(m => `${m.module} (${m.main.slice(0, 7)})`).join(', ')}.`)
+  if (movedOn.length) exec.log('warn', 'movedOn', `Moved on since the push, not built in: ${movedOn.map(m => `${m.module} (${m.main.slice(0, 7)})`).join(', ')}.`)
 
   // Each deployed set, from workspace/build/, its output at debug
   const env = { ...Object.fromEntries(Object.keys(process.env).map(k => [k, process.env[k]])), SOURCES: build }

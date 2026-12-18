@@ -1,4 +1,4 @@
-// setup: cpi-task/setup <org>/<name> [--also [--new]], a repository into
+// setup: cpi/task/setup <org>/<name> [--also [--new]], a repository into
 // the layer's workspace (README.md beside it), from the layer's root. A
 // package of the task cloned into workspace/<org>/<package>, as is but its
 // .git; its commit recorded in workspace/bases.json (lib/workspace.js), its
@@ -15,12 +15,13 @@
 // EMPTY_TREE); a repository with no commit, without --new, thrown. Not a
 // package of the task, nor a module one carries, as --also. Its clone in a
 // folder of its own, removed after. Nothing committed (the next commit
-// line, cpi-task/commit).
+// line, cpi/task/commit). --dry-run: the checks and the repository's, read
+// on GitHub (headOf), nothing cloned or written.
 import process from 'bare-process'
 import { existsSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'bare-fs'
 import { inLayer, run, cpiOf, originOf, bases, setBase, ALSO, packages, EMPTY_TREE, mainOf } from 'base-engineering-cpi'
 
-const USAGE = 'cpi-task/setup <org>/<name> [--also [--new]]'
+const USAGE = 'cpi/task/setup <org>/<name> [--also [--new]]'
 const NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/
 const IGNORE = 'workspace/*/*/modules/node_modules/'
 
@@ -29,8 +30,8 @@ const IGNORE = 'workspace/*/*/modules/node_modules/'
 function usageOf (args, flags) {
   if (args.length !== 1) return args.length ? `${args.length} arguments, one name` : 'no name given'
   if (!NAME.test(args[0])) return `${args[0]}, not <org>/<name>`
-  const unknown = Object.keys(flags).filter(k => !['also', 'new'].includes(k) || flags[k] !== true)
-  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi-task/setup`
+  const unknown = Object.keys(flags).filter(k => !['also', 'new', 'dry-run'].includes(k) || flags[k] !== true)
+  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/setup`
   if (flags.new && !flags.also) return '--new without --also'
   return null
 }
@@ -46,7 +47,7 @@ function ignored () {
 // its commit.
 function placed ({ name, dir, p, also, fresh, cpi }) {
   const commit = fresh ? EMPTY_TREE : mainOf(p)
-  if (commit === EMPTY_TREE && !fresh) throw new Error(`${name}: no commit, a new repository (cpi-task/setup ${name} --also --new); nothing set up`)
+  if (commit === EMPTY_TREE && !fresh) throw new Error(`${name}: no commit, a new repository (cpi/task/setup ${name} --also --new); nothing set up`)
   run('rm', ['-rf', `${p}/.git`])
   if (also) run('rm', ['-rf', `${p}/modules/node_modules`])
   if (also && name === originOf(cpi)) run('rm', ['-rf', `${p}/sources`])
@@ -55,6 +56,17 @@ function placed ({ name, dir, p, also, fresh, cpi }) {
   if (!also) ignored()
   setBase(name, commit)
   return commit
+}
+
+// A dry run's check of the repository, read on GitHub, not cloned: its
+// main's commit, the base the run would record; git's empty tree with
+// --new; a repository not there, or with no commit without --new, thrown,
+// as the run's clone and placed.
+function headOf (name, fresh) {
+  const head = run('git', ['ls-remote', `https://github.com/${name}`, 'HEAD']).split(/\s/)[0]
+  if (fresh) return EMPTY_TREE
+  if (!head) throw new Error(`${name}: no commit, a new repository (cpi/task/setup ${name} --also --new); nothing set up`)
+  return head
 }
 
 export async function setup (exec, { args = [], flags = {} } = {}) {
@@ -77,6 +89,12 @@ export async function setup (exec, { args = [], flags = {} } = {}) {
     exec.log('info', 'there', said)
     return { message: said, attachments: [{ name: 'setup', type: 'setup', value: { name, also, commit: base } }] }
   }
+  if (flags['dry-run'] === true) {
+    const commit = await exec.step('check', c => `${name} checked, its base ${c.slice(0, 7)}.`, () => headOf(name, fresh))
+    const said = `Dry run: ${name} would be copied into ${dir}, its base ${commit === EMPTY_TREE ? 'git\'s empty tree (a new repository)' : commit.slice(0, 7)} recorded; nothing copied or recorded.`
+    exec.log('info', 'dryRun', said)
+    return { message: said, attachments: [{ name: 'setup', type: 'setup', value: { name, also, commit } }] }
+  }
   const tmp = mkdtempSync(`${process.env.TMPDIR || '/tmp'}/cpi-setup-`)
   let commit
   try {
@@ -85,6 +103,6 @@ export async function setup (exec, { args = [], flags = {} } = {}) {
     commit = await exec.step('copy', c => `${dir}: copied in, its base ${c.slice(0, 7)} recorded.`, () => placed({ name, dir, p, also, fresh, cpi }))
   } finally { rmSync(tmp, { recursive: true, force: true }) }
   const said = `Set up: ${name} into ${dir}, its base ${commit === EMPTY_TREE ? 'git\'s empty tree (a new repository)' : commit.slice(0, 7)}; nothing committed.`
-  exec.log('info', 'set-up', said)
+  exec.log('info', 'setUp', said)
   return { message: said, attachments: [{ name: 'setup', type: 'setup', value: { name, also, commit } }] }
 }
