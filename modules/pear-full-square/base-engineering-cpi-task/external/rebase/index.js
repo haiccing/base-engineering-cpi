@@ -1,5 +1,5 @@
-// update-base: cpi/task/update-base <org>/<name>, a base brought up
-// (README.md beside it; CPI's docs/execution/layers.md, "Bases"), from the
+// rebase: cpi/task/rebase <org>/<name>, a base brought up (README.md
+// beside it; CPI's docs/execution/layers.md, "Bases"), from the
 // layer's root: a repository's main moved on from its base, the layer's
 // copy brought up to date, a package (workspace/<org>/<name>) or an
 // additional repository (workspace/also/<org>/<name>); a module a package
@@ -19,7 +19,7 @@ import { existsSync, mkdtempSync, rmSync, openSync, closeSync } from 'bare-fs'
 import { spawnSync } from 'bare-subprocess'
 import { inLayer, run, cpiOf, bases, setBase, ALSO, baseRepo } from 'base-engineering-cpi'
 
-const USAGE = 'cpi/task/update-base <org>/<name>'
+const USAGE = 'cpi/task/rebase <org>/<name>'
 const NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/
 const EXCLUDE = ['--', '.', ':(exclude)modules/node_modules']
 
@@ -28,14 +28,14 @@ function usageOf (args, flags) {
   if (args.length !== 1) return args.length ? `${args.length} arguments, one name` : 'no name given'
   if (!NAME.test(args[0])) return `${args[0]}, not <org>/<name>`
   const unknown = Object.keys(flags).filter(k => k !== 'dry-run' || flags[k] !== true)
-  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/update-base`
+  if (unknown.length) return `${unknown.map(k => `--${k}`).join(', ')}: not a flag of cpi/task/rebase`
   return null
 }
 
 // main's diff from the base, in the repository at, applied to the copy sub,
 // checked first, applied unless a dry run: -> the files it changes.
 function applied ({ name, at, base, main, sub, dryRun }) {
-  const tmp = mkdtempSync(`${process.env.TMPDIR || '/tmp'}/cpi-update-base-`)
+  const tmp = mkdtempSync(`${process.env.TMPDIR || '/tmp'}/cpi-rebase-`)
   try {
     const patch = `${tmp}/base.patch`
     // written straight to its file, never read through a pipe (lib/run.js)
@@ -54,7 +54,7 @@ function applied ({ name, at, base, main, sub, dryRun }) {
   } finally { rmSync(tmp, { recursive: true, force: true }) }
 }
 
-export async function updateBase (exec, { args = [], flags = {} } = {}) {
+export async function rebase (exec, { args = [], flags = {} } = {}) {
   const wrong = usageOf(args, flags)
   if (wrong) throw new Error(`${USAGE}: ${wrong}`)
   const name = args[0]

@@ -1,6 +1,6 @@
 # Test report: haiccing/base-engineering-cpi
 
-The package passed its `full` set: all 19 units, 578 of 578 tests and 3670 of 3670 asserts.
+The package passed its `full` set: all 19 units, 612 of 612 tests and 3811 of 3811 asserts.
 
 | | |
 |---|---|
@@ -8,25 +8,25 @@ The package passed its `full` set: all 19 units, 578 of 578 tests and 3670 of 36
 | Set | `full` |
 | Result | passed |
 | Units | 19 of 19 passed |
-| Tests | 578 of 578 passed |
-| Asserts | 3670 of 3670 passed |
-| Run | 2026-12-18 05:50 UTC |
+| Tests | 612 of 612 passed |
+| Asserts | 3811 of 3811 passed |
+| Run | 2026-12-19 16:44 UTC |
 | Bare | v1.40.0 |
-| Content | `46636abe199ac2feeb954e27d49384904e10d1c930102a5a0cc06c21faf904ab` |
+| Content | `23c2c1d96a868d4f0518c56f9b005955ad006007eb8012f067597a12bf048577` |
 
 ## Units
 
 | Unit | Result | Tests | Asserts |
 |---|---|---|---|
-| `bundle/test principal` | passed | 4 of 4 | 127 of 127 |
+| `bundle/test principal` | passed | 4 of 4 | 132 of 132 |
 | `bundle/test info` | passed | 1 of 1 | 2 of 2 |
 | `bundle/test code` | passed | 1 of 1 | 2 of 2 |
 | `bundle/test mrepo` | passed | 1 of 1 | 1 of 1 |
 | `bundle/test package` | passed | 1 of 1 | 1 of 1 |
-| `bundle/test modules/pear-full-square/base-engineering-cpi` | passed | 90 of 90 | 653 of 653 |
+| `bundle/test modules/pear-full-square/base-engineering-cpi` | passed | 91 of 91 | 655 of 655 |
 | `bundle/test modules/pear-full-square/base-engineering-cpi-plan` | passed | 42 of 42 | 247 of 247 |
-| `bundle/test modules/pear-full-square/base-engineering-cpi-task` | passed | 61 of 61 | 318 of 318 |
-| `bundle/test modules/pear-full-square/base-package-builder` | passed | 72 of 72 | 402 of 402 |
+| `bundle/test modules/pear-full-square/base-engineering-cpi-task` | passed | 66 of 66 | 356 of 356 |
+| `bundle/test modules/pear-full-square/base-package-builder` | passed | 100 of 100 | 498 of 498 |
 | `bundle/test modules/pear-full-square/mrepo-base-info` | passed | 12 of 12 | 81 of 81 |
 | `bundle/test modules/pear-full-square/mrepo-base-request` | passed | 48 of 48 | 422 of 422 |
 | `bundle/test modules/pear-full-square/mycelium-avro` | passed | 12 of 12 | 91 of 91 |

@@ -9,7 +9,7 @@
 // (workspaceRoot: the task's module changes kept, the task's builder, the
 // third-party code planning's root's, the task's own copies laid over it),
 // its full set run from the bundle; its totals from the report
-// (test-reports/full.json). What the builder writes into the package (its
+// (test-reports/full/full.json). What the builder writes into the package (its
 // module copies, modules/README.md, third-party.json, test-reports/) is
 // pushed with it. A unit failing, thrown, its totals said. The argument a
 // package of the task (lib/workspace.js's packages). The info check not
@@ -51,7 +51,7 @@ export async function test (exec, { args = [], flags = {} } = {}) {
   await exec.step('seed', `${work}/build seeded from sources/release/.`, () => seedBuild(`${work}/build`, name.split('/')[0], listOf(work, name).filter(p => p !== name), cpi))
   const root = await exec.step('root', 'The workspace its root.', () => workspaceRoot(exec, name, cpi))
   const pre = await exec.step('prerelease', p => `${name} pre-released, ok ${p.ok}.`, () => preRelease(exec, work, name, root, cpi))
-  const res = readJson(`${work}/${name}/test-reports/full.json`)
+  const res = readJson(`${work}/${name}/test-reports/full/full.json`)
   const t = totalsOf(res)
   const value = { package: name, ok: pre.ok && res.ok, content: pre.content, ...t }
   const totals = `${t.units} ${t.units === 1 ? 'unit' : 'units'}, tests ${t.tests}, asserts ${t.asserts}`

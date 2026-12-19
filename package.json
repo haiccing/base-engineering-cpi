@@ -13,6 +13,8 @@
     "pear-full-square/base-engineering-cpi-task",
     "pear-full-square/base-engineering-cpi-plan"
   ],
+  "base": "haiccing/base-package-builder",
+  "owns": ["handlers/mapping/", "protocols/cpi/", "test/specific/", "test-reports/full/"],
   "principal": [
     "pear-full-square/base-engineering-cpi",
     "pear-full-square/base-engineering-cpi-task",

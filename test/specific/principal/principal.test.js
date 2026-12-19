@@ -1,9 +1,9 @@
 // The package's own test of its principal modules, base-engineering-cpi,
 // base-engineering-cpi-task and base-engineering-cpi-plan (README.md beside
 // it): each index.js loading from the package's modules/; each action of
-// cpi/task and cpi/plan an entry of handlers/mapping.json, build true and
-// runtime false; each entry's handler a function its module exports; every
-// action's dry run, through the package's dispatcher (main.js, --dry-run
+// cpi/task and cpi/plan an entry of handlers/mapping/mapping.json, build
+// true and runtime false; each entry's handler a function its module
+// exports; every action's dry run, through the package's dispatcher (main.js, --dry-run
 // passed to the handler with the flags), reaching its handler and running
 // nothing. Imported inside the test's body by a literal path, so a module
 // that does not load fails the test, said.
@@ -11,7 +11,7 @@ import test from '../../../modules/node_modules/brittle/index.js'
 import { readFileSync, readdirSync, mkdtempSync, rmSync } from '../../../modules/node_modules/bare-fs/index.js'
 import os from '../../../modules/node_modules/bare-os/index.js'
 
-const mapping = () => JSON.parse(readFileSync(new URL('../../../handlers/mapping.json', import.meta.url), 'utf8'))
+const mapping = () => JSON.parse(readFileSync(new URL('../../../handlers/mapping/mapping.json', import.meta.url), 'utf8'))
 
 const load = () => Promise.all([
   import('../../../modules/pear-full-square/base-engineering-cpi/index.js'),
@@ -31,7 +31,7 @@ test('the actions: each cpi/task and cpi/plan action an entry of the mapping, bu
   const [, task, plan] = await load()
   const m = mapping()
   t.alike(Object.keys(m).sort(), [...task.ENTRIES, ...plan.ENTRIES].sort(), 'an entry per action, keyed <protocol>/<action>, no other')
-  t.is(Object.keys(m).length, 24)
+  t.is(Object.keys(m).length, 25)
   for (const [key, e] of Object.entries(m)) {
     t.is(`${e.protocol}/${e.action}`, key, `${key}: its protocol and action its key`)
     t.alike([e.build, e.runtime], [true, false], `${key}: build true, runtime false`)

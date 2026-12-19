@@ -25,6 +25,7 @@ CPI's functionality as a package: a task's actions on its layer, and the plannin
 - **Its modules**: `base-engineering-cpi`, `base-engineering-cpi-task` and `base-engineering-cpi-plan`, its principal modules.
 - **What it carries**: fourteen modules, its three and the eleven they use, listed in `modules/`.
 - **Third-party code**: `modules/node_modules/`, present in the bundle only.
-- **Two layers**: the builder's generic layer as the builder package has it, and its own specific layer.
+- **Its base**: `haiccing/base-package-builder`.
+- **Its folders**: declared owned within the builder's: `handlers/mapping/`, `protocols/cpi/`, `test/specific/` and `test-reports/<set>/`.
 - **No mrepo side**: no `protocol.js`, no structure at deploy.
 - **Known issue**: CPI's scripts and these handlers carry the same functionality until CPI runs on the handlers alone.

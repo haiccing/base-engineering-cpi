@@ -18,8 +18,10 @@
 //                   pre-release (lib/prerelease.js, the workspace its root,
 //                   as package-test ran it); the builder's output at debug
 //   movedOn         each carried module whose repository's main in
-//                   sources/code/ differs from the package's copy, as is
-//                   (moved on since the push: said, not built in)
+//                   sources/code/ is no longer its recorded base in
+//                   workspace/bases.json (moved on: said, not built in; the
+//                   task's own changed module, sent later by push request,
+//                   not moved on)
 //   each deployed set's last line kept in the result, its output at debug;
 //   a failing set's output said in the error thrown
 // A package with no bundle (no modules/: an installer): no pre-release.
@@ -29,7 +31,7 @@
 // written.
 import process from 'bare-process'
 import { existsSync } from 'bare-fs'
-import { inLayer, read, run, cpiOf, sourcesOf, packages, bases, copyOf, readJson, listOf, packagesHere, seedBuild, workspaceRoot, preRelease, same, pushSignoff } from 'base-engineering-cpi'
+import { inLayer, read, run, cpiOf, sourcesOf, packages, bases, copyOf, readJson, listOf, packagesHere, seedBuild, workspaceRoot, preRelease, pushSignoff } from 'base-engineering-cpi'
 
 const USAGE = 'cpi/task/integrate <org>/<package> [--dry-run]'
 
@@ -93,9 +95,10 @@ export async function integrate (exec, { args = [], flags = {} } = {}) {
 
   // The carried modules moved on since: said, not built in
   const ws = `${work}/${name}`
-  const movedOn = Object.keys(bases()).filter(m => existsSync(`${ws}/modules/${m}`) && existsSync(`${code}/${m}/.git`))
-    .filter(m => !same(`${ws}/modules/${m}`, `${code}/${m}`))
+  const recorded = bases()
+  const movedOn = Object.keys(recorded).filter(m => existsSync(`${ws}/modules/${m}`) && existsSync(`${code}/${m}/.git`))
     .map(m => ({ module: m, main: run('git', ['-C', `${code}/${m}`, 'rev-parse', 'HEAD']) }))
+    .filter(m => m.main !== recorded[m.module])
   if (movedOn.length) exec.log('warn', 'movedOn', `Moved on since the push, not built in: ${movedOn.map(m => `${m.module} (${m.main.slice(0, 7)})`).join(', ')}.`)
 
   // Each deployed set, from workspace/build/, its output at debug

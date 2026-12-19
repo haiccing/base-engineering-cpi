@@ -1,4 +1,4 @@
-// The workspace's actions, cpi/task/setup, /update, /update-base and /test,
+// The workspace's actions, cpi/task/setup, /update, /rebase and /test,
 // through each with a stand-in exec, on a stand-in CPI (base-engineering-
 // cpi's test/stand-in.js: a git checkout, its origin a bare repository in a
 // scratch folder, its organisations of their own, mod-org the modules';
@@ -10,30 +10,37 @@
 // repositories (git's url.<base>.insteadOf, in the process's environment,
 // set when its tests start, put back after);
 // the builder a stand-in, its package-test.js writing a report, passing
-// unless the package holds a FAIL file. The handlers' own folders in a
-// scratch TMPDIR, none left. setup: its usage, not a layer; both packages,
-// a run each, their bases, the ignore line once; a module a package
-// carries refused --also; an empty repository without --new thrown,
-// nothing set up; --also; --also --new from a repository with commits and
-// from an empty one, the empty tree their base; again nothing; a package
-// again, nothing done. update: its usage, not a package of the task set
-// up; a LICENSE-only package, no modules, nothing; the builder moved on, replaced, its
-// base its main, movedOn removed; moved on with other test files, thrown, nothing replaced;
-// --bases, its principal recorded, the shared module's base kept, again
-// nothing. test: its usage, not a package of the task; a shared module's
-// copies unequal, refused, named; each package, its totals; a unit failing
-// thrown, its totals said; no info check. update-base: its usage; neither
-// a package nor an additional one, no base, thrown; at its base, nothing;
-// main moved on, the copy brought up, its base its main, no info check; a
-// conflict thrown, nothing written. Each --dry-run: setup's repository
-// checked, update's modules compared in a scratch clone, the moved-on said,
-// update-base's diff checked, test's pre-release named; nothing written or
-// run. Removed after.
+// unless the package holds a FAIL file; update's comparing and writing the
+// real builder's, base-package-builder's bundle/module-update and
+// bundle/base-update. The handlers' own folders in a scratch TMPDIR, none
+// left. setup: its usage, not a layer; both packages, a run each, their
+// bases, the ignore line once; a module a package carries refused --also;
+// an empty repository without --new thrown, nothing set up; --also; --also
+// --new from a repository with commits and from an empty one, the empty
+// tree their base; again nothing; a package again, nothing done. update:
+// its usage, not a package of the task set up; a LICENSE-only package, no
+// modules and no base, nothing; the builder moved on, replaced, its base its
+// main, movedOn removed; moved on with other test files, stopped by the
+// builder, nothing replaced; --bases, its principal recorded, the shared
+// module's base kept, again nothing; a package naming its base, without
+// modules/: --bases, the base package's base recorded, then kept; its base
+// folders brought up from the base's repository, a dry run first, the
+// folders it owns kept, the base package's base kept as --bases recorded
+// it; again the same, none recorded then, its main recorded.
+// test: its usage, not a package of the task; a shared module's copies
+// unequal, refused, named; each package, its totals; a unit failing thrown,
+// its totals said; no info check. rebase: its usage; neither a package nor
+// an additional one, no base, thrown; at its base, nothing; main moved on,
+// the copy brought up, its base its main, no info check; a conflict
+// thrown, nothing written. Each --dry-run: setup's repository checked,
+// update's modules compared in a scratch clone by the builder's dry run,
+// the moved-on said, rebase's diff checked, test's pre-release named;
+// nothing written or run. Removed after.
 import test, { hook } from 'brittle'
 import process from 'bare-process'
 import { readFileSync, readdirSync, rmSync, mkdirSync, existsSync, writeFileSync } from 'bare-fs'
 import { join } from 'bare-path'
-import { setup, update, updateBase, test as pretest } from '../../index.js'
+import { setup, update, rebase, test as pretest } from '../../index.js'
 import { put, page, scratch, git, repository, cpiCheckout, standInExec, COPY } from 'base-engineering-cpi/test/stand-in.js'
 
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
@@ -62,7 +69,7 @@ const head = repo => git(root, 'ls-remote', join(origins, `${repo}.git`), 'main'
 const BUILDER = {
   'package.json': JSON.stringify({ name: 'base-package-builder', type: 'module' }, null, 2) + '\n',
   'README.md': '# base-package-builder\n\nA stand-in.\n',
-  'package-test.js': `import { writeFileSync, mkdirSync, existsSync } from '${BARE_FS}'\nconst pkg = Bare.argv[2]\nconst ok = !existsSync(\`\${pkg}/FAIL\`)\nmkdirSync(\`\${pkg}/test-reports\`, { recursive: true })\nwriteFileSync(\`\${pkg}/test-reports/full.json\`, JSON.stringify({ ok, units: [{ unit: 'stand-in', ok, tests: { passed: ok ? 1 : 0, total: 1 }, asserts: { passed: 2, total: 2 } }] }))\nconsole.log(JSON.stringify({ package: pkg, report: 'full', ok, content: 'stand-in' }))\n`,
+  'package-test.js': `import { writeFileSync, mkdirSync, existsSync } from '${BARE_FS}'\nconst pkg = Bare.argv[2]\nconst ok = !existsSync(\`\${pkg}/FAIL\`)\nmkdirSync(\`\${pkg}/test-reports/full\`, { recursive: true })\nwriteFileSync(\`\${pkg}/test-reports/full/full.json\`, JSON.stringify({ ok, units: [{ unit: 'stand-in', ok, tests: { passed: ok ? 1 : 0, total: 1 }, asserts: { passed: 2, total: 2 } }] }))\nconsole.log(JSON.stringify({ package: pkg, report: 'full', ok, content: 'stand-in' }))\n`,
   LICENSE: 'MIT\n'
 }
 const SHARED = 'mod-org/base-package-builder'
@@ -166,36 +173,38 @@ test('cpi/task/setup: a package again, there with its base: nothing done, its mo
   t.alike(readdirSync(tmp), [], 'no folder made')
 })
 
-test('cpi/task/update: its usage; not a package of the task set up, absent, mistyped or additional, --bases too; a LICENSE-only package without modules, nothing; the builder moved on, replaced, its base its main, movedOn removed', async (t) => {
+test('cpi/task/update: its usage; not a package of the task set up, absent, mistyped or additional, --bases too; a LICENSE-only package, no modules and no base, nothing; the builder moved on, replaced by bundle/module-update, its base its main, movedOn removed', async (t) => {
   await refused(t, update, 'update', [], {}, /cpi\/task\/update <org>\/<package> \[--bases\]: no package given/)
   await refused(t, update, 'update', ['pkg-org/base-a'], { force: true }, /--force: not a flag of cpi\/task\/update/)
   await refused(t, update, 'update', ['pkg-org/base-x'], {}, /cpi\/task\/update <org>\/<package> \[--bases\]: pkg-org\/base-x, not a package of the task set up \(workspace\/pkg-org\/base-x, its base in workspace\/bases\.json\)/, 'absent')
   await refused(t, update, 'update', ['pkg-org/base-aa'], { bases: true }, /pkg-org\/base-aa, not a package of the task/, 'mistyped, --bases')
   await refused(t, update, 'update', [DOCS], {}, /pkg-org\/base-docs-z, not a package of the task/, 'an additional repository')
   let r = await running(update, 'update', ['pkg-org/base-b'])
-  t.alike([r.v, r.a.message], [{ package: 'pkg-org/base-b', modules: 0, moved: [] }, 'pkg-org/base-b: no modules, nothing to update.'], 'a new package\'s repository, its LICENSE alone')
+  t.alike([r.v, r.a.message], [{ package: 'pkg-org/base-b', moved: [], noteRemoved: false }, 'pkg-org/base-b: no modules and no base, nothing to update.'], 'a new package\'s repository, its LICENSE alone')
   put(builderWork, 'README.md', '# base-package-builder\n\nA stand-in, moved on.\n')
   git(builderWork, 'commit', '-q', '-am', 'moved on')
   git(builderWork, 'push', '-q', 'origin', 'main')
   r = await running(update, 'update', ['pkg-org/base-a'])
   t.alike(r.v, { package: 'pkg-org/base-a', moved: [{ module: SHARED, commit: head(SHARED) }], noteRemoved: true })
+  t.is(r.a.message, `pkg-org/base-a: its modules replaced, ${SHARED} ${head(SHARED).slice(0, 7)}; each base recorded, movedOn removed; nothing committed.`)
+  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'clone'], ['verbose', 'read'], ['verbose', 'compare'], ['verbose', 'write'], ['info', 'differs'], ['verbose', 'record'], ['info', 'updated']], 'cloned, the builder\'s steps and answer, recorded')
   t.is(read(ws(`pkg-org/base-a/modules/${SHARED}/README.md`)), '# base-package-builder\n\nA stand-in, moved on.\n', 'replaced')
   t.is(existsSync(ws(`pkg-org/base-a/modules/${SHARED}/.git`)), false, 'without its .git')
   t.is(bases()[SHARED], head(SHARED), 'its base its main')
   t.is('movedOn' in json(ws('pkg-org/base-a/package.json')), false, 'movedOn removed')
   r = await running(update, 'update', ['pkg-org/base-a'])
-  t.alike([r.v.moved, r.v.noteRemoved], [[], false], 'again, nothing moved on')
+  t.alike([r.v.moved, r.v.noteRemoved, r.a.message], [[], false, 'pkg-org/base-a: its modules the same; each base recorded; nothing committed.'], 'again, nothing moved on')
   t.alike(readdirSync(tmp), [], 'its folder removed')
 })
 
-test('cpi/task/update: moved on with other test files thrown, nothing replaced', async (t) => {
+test('cpi/task/update: moved on with other test files, stopped by the builder, nothing replaced', async (t) => {
   const before = [bases()[SHARED], read(ws(`pkg-org/base-a/modules/${SHARED}/README.md`))]
   put(builderWork, 'test/x.test.js', '// a new test\n')
   put(builderWork, 'README.md', '# base-package-builder\n\nAgain.\n')
   git(builderWork, 'add', '-A')
   git(builderWork, 'commit', '-q', '-m', 'a test')
   git(builderWork, 'push', '-q', 'origin', 'main')
-  await refused(t, update, 'update', ['pkg-org/base-a'], {}, new RegExp(`pkg-org/base-a: mod-org/base-package-builder \\(${head(SHARED).slice(0, 7)}\\): moved on with other test files, a new task first; nothing replaced`))
+  await refused(t, update, 'update', ['pkg-org/base-a'], {}, /Stopped: mod-org\/base-package-builder, a file added or removed under its test\/: the package's tests need a task of their own first; nothing written/)
   t.alike([bases()[SHARED], read(ws(`pkg-org/base-a/modules/${SHARED}/README.md`))], before, 'nothing replaced, its base kept')
   t.alike(readdirSync(tmp), [], 'its folder removed')
 })
@@ -242,17 +251,17 @@ test('cpi/task/test: each package, its totals; no info check; a unit failing thr
   rmSync(ws('pkg-org/base-a/FAIL'))
 })
 
-test('cpi/task/update-base: its usage; neither a package nor an additional one, no base, thrown', async (t) => {
-  await refused(t, updateBase, 'update-base', [], {}, /cpi\/task\/update-base <org>\/<name>: no name given/)
-  await refused(t, updateBase, 'update-base', [DOCS], { dry: true }, /--dry: not a flag of cpi\/task\/update-base/)
-  await refused(t, updateBase, 'update-base', ['pkg-org/base-docs-w'], {}, /pkg-org\/base-docs-w: neither a package nor an additional repository in workspace\/ \(a module: cpi\/task\/update\)/)
+test('cpi/task/rebase: its usage; neither a package nor an additional one, no base, thrown', async (t) => {
+  await refused(t, rebase, 'rebase', [], {}, /cpi\/task\/rebase <org>\/<name>: no name given/)
+  await refused(t, rebase, 'rebase', [DOCS], { dry: true }, /--dry: not a flag of cpi\/task\/rebase/)
+  await refused(t, rebase, 'rebase', ['pkg-org/base-docs-w'], {}, /pkg-org\/base-docs-w: neither a package nor an additional repository in workspace\/ \(a module: cpi\/task\/update\)/)
   put(ws('also/pkg-org/base-docs-w'), 'README.md', '# w\n')
-  await refused(t, updateBase, 'update-base', ['pkg-org/base-docs-w'], {}, /pkg-org\/base-docs-w: no base in workspace\/bases\.json/)
+  await refused(t, rebase, 'rebase', ['pkg-org/base-docs-w'], {}, /pkg-org\/base-docs-w: no base in workspace\/bases\.json/)
   rmSync(ws('also/pkg-org/base-docs-w'), { recursive: true })
 })
 
-test('cpi/task/update-base: at its base, nothing; main moved on, the copy brought up, its base its main, no info check; a conflict thrown, nothing written', async (t) => {
-  let r = await running(updateBase, 'update-base', [DOCS])
+test('cpi/task/rebase: at its base, nothing; main moved on, the copy brought up, its base its main, no info check; a conflict thrown, nothing written', async (t) => {
+  let r = await running(rebase, 'rebase', [DOCS])
   t.alike([r.v, r.a.message], [{ repo: DOCS, base: head(DOCS), moved: false }, `${DOCS}: its main at its base, ${head(DOCS).slice(0, 7)}; nothing done.`])
   const base = head(DOCS)
   put(ws(`also/${DOCS}`), 'README.md', '# base-docs-z\n\nOne, said again.\n\na\n\nb\n\nc\n\nTwo.\n')
@@ -262,7 +271,7 @@ test('cpi/task/update-base: at its base, nothing; main moved on, the copy brough
   git(docsWork, 'commit', '-q', '-m', 'moved on')
   git(docsWork, 'push', '-q', 'origin', 'main')
   const moved = head(DOCS)
-  r = await running(updateBase, 'update-base', [DOCS])
+  r = await running(rebase, 'rebase', [DOCS])
   t.alike(r.v, { repo: DOCS, from: base, to: moved, moved: true, files: 2 })
   t.alike([read(ws(`also/${DOCS}/README.md`)), read(ws(`also/${DOCS}/docs/other.md`)), bases()[DOCS]], ['# base-docs-z\n\nOne, said again.\n\na\n\nb\n\nc\n\nTwo, moved on.\n', '# Other\n', moved], 'brought up, its base its main')
   t.is(read(ws(`also/${DOCS}/index.js`)), 'export default 2\n', 'its code change kept, no info check')
@@ -270,7 +279,7 @@ test('cpi/task/update-base: at its base, nothing; main moved on, the copy brough
   git(docsWork, 'commit', '-q', '-am', 'a conflict')
   git(docsWork, 'push', '-q', 'origin', 'main')
   const before = [read(ws(`also/${DOCS}/README.md`)), read(ws('bases.json'))]
-  await refused(t, updateBase, 'update-base', [DOCS], {}, /pkg-org\/base-docs-z: main's change since its base conflicts with the copy; nothing written/)
+  await refused(t, rebase, 'rebase', [DOCS], {}, /pkg-org\/base-docs-z: main's change since its base conflicts with the copy; nothing written/)
   t.alike([read(ws(`also/${DOCS}/README.md`)), read(ws('bases.json'))], before, 'nothing written')
   t.alike(readdirSync(tmp), [], 'its folders removed')
 })
@@ -291,24 +300,63 @@ test('cpi/task/setup --dry-run: the repository checked, nothing copied and no ba
   t.alike(readdirSync(tmp), [], 'no folder left')
 })
 
-test('cpi/task/update --dry-run: the modules compared in a scratch clone, the moved-on ones said, nothing brought in', async (t) => {
+test('cpi/task/update --dry-run: the modules compared in a scratch clone by the builder\'s dry run, the moved-on ones said, nothing brought in', async (t) => {
   const copy = ws(`pkg-org/base-a/modules/${SHARED}`)
   put(copy, 'test/x.test.js', '// a new test\n')
   const before = [read(join(copy, 'README.md')), read(ws('bases.json')), read(ws('pkg-org/base-a/package.json'))]
   const r = await running(update, 'update', ['pkg-org/base-a'], { 'dry-run': true })
   t.alike(r.v, { package: 'pkg-org/base-a', moved: [{ module: SHARED, commit: head(SHARED) }], noteRemoved: false }, 'compared, moved on')
-  t.is(r.a.message, `Dry run: pkg-org/base-a: moved on, would be replaced: ${SHARED} ${head(SHARED).slice(0, 7)}; nothing brought in, no base recorded, nothing committed.`)
-  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'compare'], ['info', 'dryRun']])
+  t.is(r.a.message, `Dry run: pkg-org/base-a: its modules to replace, ${SHARED} ${head(SHARED).slice(0, 7)}; nothing brought in, no base recorded, nothing committed.`)
+  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'clone'], ['verbose', 'read'], ['verbose', 'compare'], ['info', 'dryRun'], ['info', 'dryRun']])
   t.alike([read(join(copy, 'README.md')), read(ws('bases.json')), read(ws('pkg-org/base-a/package.json'))], before, 'nothing brought in, no base recorded')
   t.alike(readdirSync(tmp), [], 'its scratch clone removed')
   rmSync(join(copy, 'test'), { recursive: true })
 })
 
-test('cpi/task/update-base --dry-run: the diff checked against main, nothing applied', async (t) => {
+// A package naming its base, without modules/: its base package's
+// repository, its folders (docs/, lib/, own/) and its root's files; the
+// package owning own/, its lib/ holding a file the base no longer has.
+const ROOT = 'pkg-org/base-root'
+const E = 'pkg-org/base-e'
+test('cpi/task/update: a package naming its base, without modules/: --bases, the base package\'s base recorded, then kept; its base folders brought up by bundle/base-update, a dry run first, the folders it owns kept, the base package\'s base kept; again the same, none recorded, its main recorded', async (t) => {
+  repository(join(root, 'work', ROOT), origins, ROOT, { LICENSE: 'MIT\n', 'README.md': '# base-root\n', 'package.json': JSON.stringify({ name: 'base-root', owns: ['docs', 'lib', 'own'] }, null, 2) + '\n', 'docs/guide.md': '# Guide\n', 'lib/x.js': 'export default 1\n', 'own/base.md': 'the base\'s own\n' })
+  repository(join(root, 'work', E), origins, E, { LICENSE: 'MIT\n', 'README.md': '# base-e\n', 'package.json': pkgJson('base-e', [], [], { base: ROOT, owns: ['own'] }), 'own/notes.md': 'its own\n', 'lib/old.js': 'export default 0\n' })
+  await running(setup, 'setup', [E])
+  let r = await running(update, 'update', [E], { bases: true })
+  t.alike([r.v, bases()[ROOT]], [{ package: E, recorded: [{ module: ROOT, commit: head(ROOT) }], kept: [] }, head(ROOT)], 'the base package\'s base, its main')
+  t.ok(r.a.message.startsWith(`${E}: its modules' and its base package's bases: recorded, ${ROOT} ${head(ROOT).slice(0, 7)}; none kept;`), r.a.message)
+  r = await running(update, 'update', [E], { bases: true })
+  t.alike([r.v.recorded, r.v.kept], [[], [ROOT]], 'again, kept')
+  const before = [read(ws('bases.json')), readdirSync(ws(E)).sort()]
+  const lines = ['Added: docs/guide.md', 'Added: lib/x.js', 'Removed: lib/old.js']
+  r = await running(update, 'update', [E], { 'dry-run': true })
+  t.alike(r.v, { package: E, moved: [], base: { repo: ROOT, commit: head(ROOT), files: lines }, noteRemoved: false }, 'what it would write, the builder\'s lines')
+  t.is(r.a.message, `Dry run: ${E}: its base folders from ${ROOT} ${head(ROOT).slice(0, 7)} to write, 3 files; nothing brought in, no base recorded, nothing committed.`)
+  t.alike([read(ws('bases.json')), readdirSync(ws(E)).sort()], before, 'nothing written or recorded')
+  // the base package moved on since --bases
+  const recordedBase = bases()[ROOT]
+  put(join(root, 'work', ROOT), 'docs/guide.md', '# Guide, moved on\n')
+  git(join(root, 'work', ROOT), 'commit', '-q', '-am', 'moved on')
+  git(join(root, 'work', ROOT), 'push', '-q', 'origin', 'main')
+  r = await running(update, 'update', [E])
+  t.alike(r.v, { package: E, moved: [], base: { repo: ROOT, commit: head(ROOT), files: lines }, noteRemoved: false })
+  t.is(r.a.message, `${E}: its base folders from ${ROOT} ${head(ROOT).slice(0, 7)} written, 3 files; the base package's kept, ${recordedBase.slice(0, 7)}; nothing committed.`)
+  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'clone'], ['verbose', 'read'], ['verbose', 'compare'], ['verbose', 'write'], ['info', 'differs'], ['verbose', 'record'], ['info', 'updated']])
+  t.alike([read(ws(`${E}/docs/guide.md`)), read(ws(`${E}/lib/x.js`)), existsSync(ws(`${E}/lib/old.js`))], ['# Guide, moved on\n', 'export default 1\n', false], 'its base folders the base\'s')
+  t.alike([read(ws(`${E}/own/notes.md`)), existsSync(ws(`${E}/own/base.md`)), read(ws(`${E}/README.md`))], ['its own\n', false, '# base-e\n'], 'the folder it owns and its root\'s files kept')
+  t.alike([bases()[ROOT], recordedBase === head(ROOT)], [recordedBase, false], 'the base package\'s base kept, as --bases recorded it')
+  // again, none recorded: its main recorded
+  writeFileSync(ws('bases.json'), JSON.stringify({ ...bases(), [ROOT]: undefined }, null, 2) + '\n')
+  r = await running(update, 'update', [E])
+  t.alike([r.v.base.files, r.a.message, bases()[ROOT]], [[], `${E}: its base folders from ${ROOT} ${head(ROOT).slice(0, 7)} the same; each base recorded; nothing committed.`, head(ROOT)], 'again, the same; none recorded, its main recorded')
+  t.alike(readdirSync(tmp), [], 'its folders removed')
+})
+
+test('cpi/task/rebase --dry-run: the diff checked against main, nothing applied', async (t) => {
   const base = bases()[DOCS]
   put(ws(`also/${DOCS}`), 'README.md', '# base-docs-z\n\nOne.\n\na\n\nb\n\nc\n\nTwo, moved on.\n')
   const before = [read(ws(`also/${DOCS}/README.md`)), read(ws('bases.json'))]
-  const r = await running(updateBase, 'update-base', [DOCS], { 'dry-run': true })
+  const r = await running(rebase, 'rebase', [DOCS], { 'dry-run': true })
   t.alike(r.v, { repo: DOCS, from: base, to: head(DOCS), moved: true, files: 1 })
   t.is(r.a.message, `Dry run: workspace/also/${DOCS} would be brought up from ${base.slice(0, 7)} to its main, ${head(DOCS).slice(0, 7)}, 1 file, its base recorded; nothing written.`)
   t.alike([read(ws(`also/${DOCS}/README.md`)), read(ws('bases.json'))], before, 'nothing applied, its base kept')

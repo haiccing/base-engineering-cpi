@@ -1,10 +1,10 @@
 // base-engineering-cpi-plan: the handlers of the protocol cpi/plan, a
 // function each action of the package haiccing/base-engineering-cpi
-// (README.md beside it; its handlers/mapping.json joins each action to its
-// handler here); the shared code, the pages' validator, wip/'s and the
-// backlog's edits, the commit and the push, base-engineering-cpi's,
-// imported by its name. Every handler implements --dry-run
-// (flags['dry-run']): everything but what writes or runs.
+// (README.md beside it; its handlers/mapping/mapping.json joins each
+// action to its handler here); the shared code, the pages' validator,
+// wip/'s and the backlog's edits, the commit and the push,
+// base-engineering-cpi's, imported by its name. Every handler implements
+// --dry-run (flags['dry-run']): everything but what writes or runs.
 //   ENTRIES     the actions implemented here, the mapping's keys
 //   external/   the handlers, fn(exec, form), each the action's name: next
 //               (cpi/plan/next), add, take, pull, close (cpi/plan/add,

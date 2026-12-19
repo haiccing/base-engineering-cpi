@@ -89,12 +89,12 @@
     "build": true,
     "runtime": false
   },
-  "cpi/task/update-base": {
+  "cpi/task/rebase": {
     "protocol": "cpi/task",
-    "action": "update-base",
+    "action": "rebase",
     "input": "repository",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/updateBase",
+    "handler": "pear-full-square/base-engineering-cpi-task/rebase",
     "build": true,
     "runtime": false
   },
@@ -131,6 +131,15 @@
     "input": "package",
     "output": "message",
     "handler": "pear-full-square/base-engineering-cpi-task/publish",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/task/push-request": {
+    "protocol": "cpi/task",
+    "action": "push-request",
+    "input": "package",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-task/pushRequest",
     "build": true,
     "runtime": false
   },

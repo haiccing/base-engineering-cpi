@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-engineering-cpi",
-  "content": "46636abe199ac2feeb954e27d49384904e10d1c930102a5a0cc06c21faf904ab",
+  "content": "23c2c1d96a868d4f0518c56f9b005955ad006007eb8012f067597a12bf048577",
   "bare": "v1.40.0",
-  "date": "2026-12-18T05:50:27.033Z",
+  "date": "2026-12-19T16:44:23.028Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -14,8 +14,8 @@
         "total": 4
       },
       "asserts": {
-        "passed": 127,
-        "total": 127
+        "passed": 132,
+        "total": 132
       },
       "failures": []
     },
@@ -75,12 +75,12 @@
       "unit": "bundle/test modules/pear-full-square/base-engineering-cpi",
       "ok": true,
       "tests": {
-        "passed": 90,
-        "total": 90
+        "passed": 91,
+        "total": 91
       },
       "asserts": {
-        "passed": 653,
-        "total": 653
+        "passed": 655,
+        "total": 655
       },
       "failures": []
     },
@@ -101,12 +101,12 @@
       "unit": "bundle/test modules/pear-full-square/base-engineering-cpi-task",
       "ok": true,
       "tests": {
-        "passed": 61,
-        "total": 61
+        "passed": 66,
+        "total": 66
       },
       "asserts": {
-        "passed": 318,
-        "total": 318
+        "passed": 356,
+        "total": 356
       },
       "failures": []
     },
@@ -114,12 +114,12 @@
       "unit": "bundle/test modules/pear-full-square/base-package-builder",
       "ok": true,
       "tests": {
-        "passed": 72,
-        "total": 72
+        "passed": 100,
+        "total": 100
       },
       "asserts": {
-        "passed": 402,
-        "total": 402
+        "passed": 498,
+        "total": 498
       },
       "failures": []
     },

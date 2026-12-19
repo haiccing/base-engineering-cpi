@@ -7,8 +7,8 @@
 // entry's; the position a commit line done, run again without a note,
 // nothing appended; else nothing appended, the note given the message. Each
 // additional repository checked info only first, its one place
-// (lib/info.js's additionalCode; CPI's and the own third-party
-// repositories' code allowed). Then what is new committed, a library call
+// (lib/info.js's additionalCode; CPI's, the own third-party
+// repositories' and the builder package's code allowed). Then what is new committed, a library call
 // (lib/run.js's commitAll), `Step <labels>: <note>`, the lines closed, and
 // pushed to origin's branch (pushTo); a refused push stopped, nothing
 // forced, nothing merged. No message, neither a note given nor one to

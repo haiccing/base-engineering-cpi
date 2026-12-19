@@ -1,6 +1,6 @@
-// The release's actions, local's, cpi/task/push, /integrate and /publish,
-// through each with a stand-in exec, on local's ground made of scratch
-// folders: a tree, <tree>/<org>/<name>, a stand-in CPI in it at
+// The release's actions, local's, cpi/task/push, /integrate, /publish and
+// /push-request, through each with a stand-in exec, on local's ground made
+// of scratch folders: a tree, <tree>/<org>/<name>, a stand-in CPI in it at
 // <tree>/<its repository> (base-engineering-cpi's test/stand-in.js: its
 // origin a bare repository, its organisations of their own, mod-org the
 // modules'; its third-party list one GitHub entry, tp-org/fork-t; its
@@ -16,24 +16,34 @@
 // handlers' own folders in a scratch TMPDIR, none left. push: its usage,
 // not a package, not a commit, not in the layer's history, no base, not a
 // layer; a dry run (--dry-run among the flags), nothing pushed, each copy
-// back; the run, each module's code, the principal's and the other's (no
-// principal check), the additional repositories (one's
-// code pushed, no info check here; the other's code may change, its message
-// the task's), the package and its signoff.package; again, there already;
-// --also-only; a main moved on thrown, named, nothing pushed. integrate: its usage, not a package; no
+// back; the run, the additional repositories (one's code pushed, no info
+// check here; the other's code may change, its message the task's), the
+// package and its signoff.package, its modules apart, their repositories
+// not pushed; again, there already; --also-only; a main moved on thrown,
+// named, nothing pushed. integrate: its usage, not a package; no
 // signoff.package thrown; a dry run, nothing run or written; a deployed
-// set failing thrown, its output said, nothing signed off; the run, the workspace differing
-// from its main not checked, movedOn, signoff.integration pushed; again,
-// there already. publish: its usage; no build thrown; a dry run, nothing
-// created; the run, no report there, not checked, its assets; again there;
-// an installer without signoff.integration released, no check of it.
+// set failing thrown, its output said, nothing signed off; the run, the
+// workspace differing from its main not checked, movedOn against the
+// recorded bases (the task's changed module not among them, its push
+// request after release; one whose main moved from its base said),
+// signoff.integration pushed; again, there already. publish: its usage; no
+// build thrown; a dry run, nothing created; the run, no report there, not
+// checked, its assets; again there; an installer without
+// signoff.integration released, no check of it. push-request, the real
+// builder's module-push and base-push over a bundle of the package in
+// workspace/build/, the package naming a base package: its usage, not a
+// package, no release built; a dry run, nothing written; the run, the
+// changed module and the base folders committed and pushed, the module the
+// same and the base folder the release does not carry left; again, the
+// same; a module's repository moved on, thrown, named, nothing written.
 // Removed after.
 import test, { hook } from 'brittle'
 import process from 'bare-process'
 import { readFileSync, readdirSync, rmSync, mkdirSync, existsSync, writeFileSync } from 'bare-fs'
 import { join } from 'bare-path'
 import { spawnSync } from 'bare-subprocess'
-import { push, integrate, publish } from '../../index.js'
+import Bundle from 'bare-bundle'
+import { push, integrate, publish, pushRequest } from '../../index.js'
 import { put, page, scratch, git, repository, cpiCheckout, standInExec, COPY } from 'base-engineering-cpi/test/stand-in.js'
 
 const BARE_FS = new URL('../../../../node_modules/bare-fs/index.js', import.meta.url).pathname
@@ -79,7 +89,7 @@ const calls = () => existsSync(join(gh, 'calls')) ? read(join(gh, 'calls')).trim
 // The stand-in builder: its report passing.
 const BUILDER = {
   'package.json': JSON.stringify({ name: 'base-package-builder', type: 'module' }, null, 2) + '\n',
-  'package-test.js': `import { writeFileSync, mkdirSync } from '${BARE_FS}'\nconst pkg = Bare.argv[2]\nmkdirSync(\`\${pkg}/test-reports\`, { recursive: true })\nwriteFileSync(\`\${pkg}/test-reports/full.json\`, JSON.stringify({ ok: true, units: [] }))\nconsole.log('building')\nconsole.log(JSON.stringify({ package: pkg, report: 'full', ok: true, content: 'stand-in' }))\n`,
+  'package-test.js': `import { writeFileSync, mkdirSync } from '${BARE_FS}'\nconst pkg = Bare.argv[2]\nmkdirSync(\`\${pkg}/test-reports/full\`, { recursive: true })\nwriteFileSync(\`\${pkg}/test-reports/full/full.json\`, JSON.stringify({ ok: true, units: [] }))\nconsole.log('building')\nconsole.log(JSON.stringify({ package: pkg, report: 'full', ok: true, content: 'stand-in' }))\n`,
   LICENSE: 'MIT\n'
 }
 const SHARED = 'mod-org/base-package-builder'
@@ -191,22 +201,22 @@ test('cpi/task/push: a dry run, everything but the push: said, nothing pushed, e
   for (const r of Object.keys(ALL)) before[r] = head(r)
   const r = await running(push, 'push', [A, signed], {}, true)
   t.is(r.v.dryRun, true)
-  t.alike(r.v.modules.map(m => m.module), [P, Q], 'both modules, would push')
+  t.absent('modules' in r.v, 'its modules apart: a push request\'s, after release')
   t.alike(r.v.also.map(a => [a.repo, a.already]), [[DOCS, false], [FORK, false]])
   t.ok(r.v.pushed.commit && r.v.pushed.signoff, 'the package and its signoff.package, would push')
-  t.ok(r.a.message.startsWith(`Dry run: ${A}, signed off at ${signed.slice(0, 7)}: would push 2 modules (${P}, ${Q}); 2 additional repositories (${DOCS}; ${FORK}); ${A} at `), r.a.message)
+  t.ok(r.a.message.startsWith(`Dry run: ${A}, signed off at ${signed.slice(0, 7)}: would push 2 additional repositories (${DOCS}; ${FORK}); ${A} at `), r.a.message)
   t.ok(r.a.message.endsWith('each copy back to origin/main, nothing pushed.'))
   t.alike(heads(), Object.keys(ALL).map(k => before[k]), 'nothing pushed')
   t.ok(Object.keys(ALL).every(clean), 'each copy back to origin/main, clean')
-  t.alike(r.exec.entries.map(e => e.event), ['checks', 'module', 'module', 'also', 'also', 'package', 'reset', 'dryRun'])
+  t.alike(r.exec.entries.map(e => e.event), ['checks', 'also', 'also', 'package', 'reset', 'dryRun'])
   t.alike(readdirSync(tmp), [], 'its folders removed')
 })
 
-test('cpi/task/push: the run: the modules, the additional repositories, no info check here, the package and its signoff.package', async (t) => {
+test('cpi/task/push: the run: the additional repositories, no info check here, the package and its signoff.package; its modules apart', async (t) => {
   const r = await running(push, 'push', [A, signed])
   const msg = `x: from engineering-cpi task/x at ${signed}`
-  t.alike(r.v.modules, [{ module: P, commit: head(P) }, { module: Q, commit: head(Q) }], 'each module pushed')
-  t.alike([shown(P, 'index.js'), shown(Q, 'index.js'), subject(P), subject(Q)], ['export const p = 2', 'export const q = 2', msg, msg], 'written over as is, the module not principal\'s code too: no principal check')
+  t.alike([head(P), head(Q)], [before[P], before[Q]], 'its modules apart: their repositories not pushed')
+  t.alike([shown(A, `modules/${P}/index.js`), shown(A, `modules/${Q}/index.js`)], ['export const p = 2', 'export const q = 2'], 'the package\'s own copies of its modules pushed with it')
   t.alike([shown(DOCS, 'index.js'), subject(DOCS)], ['export default 2', `x: info, from engineering-cpi task/x at ${signed}`], 'code in an additional repository pushed: the info check cpi/task/commit\'s, not here')
   t.alike([shown(FORK, 'index.js'), subject(FORK)], ['module.exports = 2', msg], 'the own third-party fork, its code may change, the task\'s message')
   const pj = JSON.parse(shown(A, 'package.json'))
@@ -214,7 +224,7 @@ test('cpi/task/push: the run: the modules, the additional repositories, no info 
   t.alike([shown(A, 'README.md'), pj.signoff.package.date, r.v.pushed.signoff], ['# base-a, changed', git(layer, 'log', '-1', '--format=%cs', signed), head(A)], 'the package\'s change, its signoff.package naming its pushed commit')
   t.is(git(root, '--git-dir', join(origins, `${A}.git`), 'log', '-1', '--format=%s', 'main~1'), msg)
   t.ok(r.v.diff.includes('README.md'), 'its diff from its base')
-  t.ok(r.a.message.startsWith(`Pushed: ${A}, signed off at ${signed.slice(0, 7)}: 2 modules (${P}, ${Q}); 2 additional repositories (${DOCS}; ${FORK}); ${A} at ${pj.signoff.package.commit.slice(0, 7)}, its signoff.package ${head(A).slice(0, 7)}.`), r.a.message)
+  t.ok(r.a.message.startsWith(`Pushed: ${A}, signed off at ${signed.slice(0, 7)}: 2 additional repositories (${DOCS}; ${FORK}); ${A} at ${pj.signoff.package.commit.slice(0, 7)}, its signoff.package ${head(A).slice(0, 7)}.`), r.a.message)
   t.alike(readdirSync(tmp), [], 'its folders removed')
 })
 
@@ -222,21 +232,21 @@ test('cpi/task/push: again, each there already: nothing pushed, said; a dry run 
   const now = heads()
   for (const dryRun of [true, false]) {
     const r = await running(push, 'push', [A, signed], {}, dryRun)
-    t.alike([r.v.modules, r.v.also, r.v.pushed], [[], [{ repo: DOCS, already: true }, { repo: FORK, already: true }], { already: true, signoff: head(A) }])
+    t.alike([r.v.also, r.v.pushed], [[{ repo: DOCS, already: true }, { repo: FORK, already: true }], { already: true, signoff: head(A) }])
     t.ok(r.a.message.includes(`${A} there already, its signoff.package ${head(A).slice(0, 7)}`), r.a.message)
   }
   t.alike(heads(), now, 'nothing pushed')
 })
 
 test('cpi/task/push: --also-only, the additional repositories alone, no package', async (t) => {
-  // the fork's base its pushed main (as cpi/task/update-base records it),
+  // the fork's base its pushed main (as cpi/task/rebase records it),
   // a change of its own from there
   writeFileSync(ws('bases.json'), JSON.stringify({ ...json(ws('bases.json')), [FORK]: head(FORK) }, null, 2) + '\n')
   put(ws(`also/${FORK}`), 'README.md', '# fork-t, again\n')
   const at = commitLayer('the fork again')
   const pkg = head(A)
   const r = await running(push, 'push', [at], { 'also-only': true })
-  t.alike([r.v.package, r.v.modules, r.v.pushed], [null, [], null])
+  t.alike([r.v.package, r.v.pushed], [null, null])
   t.alike(r.v.also.map(a => [a.repo, a.already]), [[DOCS, true], [FORK, false]])
   t.alike([shown(FORK, 'README.md'), head(A)], ['# fork-t, again', pkg], 'the fork pushed, the package not')
   t.ok(r.a.message.startsWith('Pushed: the additional repositories, signed off at'), r.a.message)
@@ -247,7 +257,7 @@ test('cpi/task/push: a main moved on thrown, named; nothing pushed, the copies c
   const at = commitLayer('docs')
   const moved = moveOn(DOCS, 'other.md', 'elsewhere\n')
   const now = heads()
-  await refused(t, push, 'push', [A, at], {}, new RegExp(`pkg-org/base-docs-z: its main ${moved} moved on from its base ${before[DOCS]}; the copy brought up to date first: cpi/task/update-base pkg-org/base-docs-z`))
+  await refused(t, push, 'push', [A, at], {}, new RegExp(`pkg-org/base-docs-z: its main ${moved} moved on from its base ${before[DOCS]}; the copy brought up to date first: cpi/task/rebase pkg-org/base-docs-z`))
   t.alike(heads(), now, 'nothing pushed')
   t.ok(Object.keys(ALL).every(clean), 'the copies clean, at origin/main')
   git(layer, 'reset', '-q', '--hard', 'HEAD~1')
@@ -273,7 +283,9 @@ test('cpi/task/integrate: a dry run, the packages it would deploy, nothing run o
 
 test('cpi/task/integrate: a deployed set failing thrown, its output said, nothing signed off; the run, the workspace against its main not checked, signoff.integration pushed; again, there already', async (t) => {
   const commit = JSON.parse(shown(A, 'package.json')).signoff.package.commit
-  // a carried module's clone in sources/code/ as pushed, the other moved on
+  // each carried module's clone in sources/code/: P's at its recorded base
+  // (the task's change to it sent by push request after release: not moved
+  // on), Q's main moved from its base (moved on)
   for (const m of [P, Q]) git(root, 'clone', '-q', join(origins, `${m}.git`), join(sources, 'code', m))
   put(join(sources, 'code', Q), 'later.md', 'later\n')
   git(join(sources, 'code', Q), 'add', '-A')
@@ -350,6 +362,67 @@ test('cpi/task/publish: an installer, no modules/: haicc-install.sh at its signo
   t.is(read(join(gh, 'assets', tag, 'haicc-install.sh')), '#!/bin/sh\necho install, released\n', 'at the signed-off commit')
   t.ok(calls().at(-1).startsWith(`release create ${tag} -R ${B} --target ${commit} --latest --title ${tag} --notes ${B} at ${commit} `), calls().at(-1))
   t.alike(readdirSync(tmp), [], 'its folders removed')
+})
+
+// The release built in the task: a bundle of base-a in workspace/build/,
+// its entry in the build's manifest, as the builder writes them; base-a
+// naming its base, base-root, its repository's origin and local's copy.
+const ROOT = 'pkg-org/base-root'
+const ROOT_FILES = { LICENSE: 'MIT\n', 'README.md': '# base-root\n', 'package.json': JSON.stringify({ name: 'base-root', owns: ['docs', 'lib'] }, null, 2) + '\n', 'docs/guide.md': '# Guide\n', 'lib/x.js': 'export default 1\n' }
+const REQUEST = `x: push request, from ${A}'s release, engineering-cpi task/x`
+function released () {
+  repository(work(ROOT), origins, ROOT, ROOT_FILES)
+  git(root, 'clone', '-q', join(origins, `${ROOT}.git`), join(tree, ROOT))
+  const pj = { ...JSON.parse(BASE_A['package.json']), base: ROOT, owns: ['own'] }
+  put(ws(A), 'package.json', JSON.stringify(pj, null, 2) + '\n')
+  const files = { 'package.json': JSON.stringify(pj), 'main.js': '// main\n', 'docs/guide.md': '# Guide, from base-a\n', 'own/notes.md': 'its own\n', ...within(`modules/${P}`, { ...MOD_P, 'index.js': 'export const p = 2\n' }), ...within(`modules/${Q}`, MOD_Q), 'modules/node_modules/x/index.js': '// third-party\n' }
+  const b = new Bundle()
+  for (const [f, v] of Object.entries(files)) b.write(`/${f}`, Buffer.from(v))
+  writeFileSync(ws('build/pkg-org/base-a.bundle'), b.toBuffer())
+}
+const copiesClean = () => [P, Q, ROOT].every(clean)
+
+test('cpi/task/push-request: its usage; not a package of the task; no release built thrown', async (t) => {
+  await refused(t, pushRequest, 'push-request', [], {}, /^Error: cpi\/task\/push-request <org>\/<package> \[--dry-run\]: no package given/, 'no package, refused as a dry run too', true)
+  await refused(t, pushRequest, 'push-request', [A, B], {}, /2 arguments, one package/)
+  await refused(t, pushRequest, 'push-request', [A], { force: true }, /--force: not a flag of cpi\/task\/push-request/)
+  await refused(t, pushRequest, 'push-request', ['pkg-org/base-q'], {}, /pkg-org\/base-q, not a package of the task \(pkg-org\/base-a, pkg-org\/base-b\)/)
+  await refused(t, pushRequest, 'push-request', [B], {}, /pkg-org\/base-b: not in workspace\/build\/, no release built/)
+})
+
+test('cpi/task/push-request: a dry run, the builder\'s dry runs: what it would send said, nothing written, committed or pushed', async (t) => {
+  released()
+  const now = [head(P), head(Q), head(ROOT)]
+  const r = await running(pushRequest, 'push-request', [A], {}, true)
+  t.alike(r.v, { package: A, release: 'workspace/build/pkg-org/base-a.bundle', modules: [{ module: P, commit: null }], base: { repo: ROOT, commit: null } })
+  t.is(r.a.message, `Dry run: ${A}, from its release workspace/build/pkg-org/base-a.bundle: 1 module would send (${P}); its base folders would send to ${ROOT}; nothing written, committed or pushed.`)
+  t.alike([head(P), head(Q), head(ROOT)], now, 'nothing pushed')
+  t.ok(copiesClean(), 'nothing written: each copy clean, at origin/main')
+  t.alike(readdirSync(tmp), [], 'no folder left')
+})
+
+test('cpi/task/push-request: the run: each changed module and the base folders written by the builder into local\'s copies, each committed and pushed to its main; again, the same', async (t) => {
+  const q = head(Q)
+  const r = await running(pushRequest, 'push-request', [A])
+  t.alike(r.v, { package: A, release: 'workspace/build/pkg-org/base-a.bundle', modules: [{ module: P, commit: head(P) }], base: { repo: ROOT, commit: head(ROOT) } })
+  t.alike([shown(P, 'index.js'), subject(P), head(Q)], ['export const p = 2', REQUEST, q], 'the changed module pushed, the other the same')
+  t.alike([shown(ROOT, 'docs/guide.md'), shown(ROOT, 'lib/x.js'), subject(ROOT)], ['# Guide, from base-a', 'export default 1', REQUEST], 'its base folders the release carries written, one it does not carry left')
+  t.ok(r.a.message.startsWith(`Push requests: ${A}, from its release workspace/build/pkg-org/base-a.bundle: 1 module sent (${P} ${head(P).slice(0, 7)}); its base folders sent to ${ROOT} ${head(ROOT).slice(0, 7)}.`), r.a.message)
+  t.ok(copiesClean(), 'each copy clean, at origin/main')
+  const now = [head(P), head(Q), head(ROOT)]
+  const again = await running(pushRequest, 'push-request', [A])
+  t.alike(again.v, { package: A, release: 'workspace/build/pkg-org/base-a.bundle', modules: [], base: { repo: ROOT, commit: null } }, 'again: its own push request there, the same')
+  t.is(again.a.message, `Push requests: ${A}, from its release workspace/build/pkg-org/base-a.bundle: its 2 modules the same; its base folders the same as ${ROOT}'s.`)
+  t.alike([head(P), head(Q), head(ROOT)], now, 'nothing pushed')
+})
+
+test('cpi/task/push-request: a module\'s repository moved on since the package took it thrown, named; nothing written', async (t) => {
+  const moved = moveOn(Q, 'other.md', 'elsewhere\n')
+  const now = [head(P), head(Q), head(ROOT)]
+  await refused(t, pushRequest, 'push-request', [A], {}, new RegExp(`mod-org/mod-q: its repository moved on since the package took it, its main ${moved}, its base ${before[Q]}; nothing written`))
+  t.alike([head(P), head(Q), head(ROOT)], now, 'nothing pushed')
+  t.ok(copiesClean(), 'nothing written')
+  t.alike(readdirSync(tmp), [], 'no folder left')
 })
 
 hook('removed after', () => {
