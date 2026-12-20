@@ -9,14 +9,15 @@
 // cpi/task/commit, put back after. open: the layer from main's
 // model-task/, its log empty, the checkout left as it was, its folder
 // removed; there already, thrown, nothing pushed; a malformed label
-// refused. commit: its usage; no message thrown, nothing written; a note
-// given, no commit line next; a commit line's own done appended to the
-// step log, no request to cpi/task/log, its signedOff the walk's,
-// `Step <labels>: <note>`, pushed; again, nothing appended; a sign-off
-// awaited, then signed off; an entry out of order passed over; code in an
-// additional repository thrown, nothing appended or committed, info
-// passing; a refused push stopped, nothing forced, the commit kept, again
-// the push alone. close: deleted, nothing it carries checked; not there,
+// refused. commit, refusing nothing: its usage; no commit line next, a
+// note given, or `In <label>: what is new`, nothing appended; a commit
+// line's own done appended to the step log, no request to cpi/task/log,
+// `Step <labels>: <note>`, or `Step <labels>` without a note, pushed, the
+// report for the lines it closes printed; again, nothing appended; a
+// sign-off awaited and a C line without its checkpoint committed, the
+// report saying it; code in an additional repository committed, no
+// info-only check; a late entry placed above; a refused push stopped,
+// nothing forced, the commit kept, again the push alone. close: deleted, nothing it carries checked; not there,
 // said; a malformed label refused. Each --dry-run: open's branch checked,
 // commit's commit said, close's branch found; nothing appended, made,
 // committed, pushed or deleted. Removed after.
@@ -101,80 +102,85 @@ test('the layer set up: a worktree of CPI\'s checkout, the additional repository
   t.is(git(layer, 'symbolic-ref', '--short', 'HEAD'), 'task/x')
 })
 
-test('cpi/task/commit: its usage; not a layer\'s root thrown; no message thrown, nothing written', async (t) => {
+test('cpi/task/commit: its usage; not a layer\'s root thrown', async (t) => {
   await refusing(t, ['a', 'b'], /cpi\/task\/commit \["<note>"\]: 2 arguments, one note at most/)
   await refusing(t, [' '], /an empty note/)
   await t.exception(inLayer(() => commit(standInExec(), form('commit', ['a'], { failed: true }))), /--failed: not a flag of cpi\/task\/commit/)
   process.chdir(cpi)
   try { await t.exception(commit(standInExec(), form('commit', ['a'])), /not a task layer's root/, 'CPI\'s checkout, on main: not a layer') } finally { process.chdir(here) }
-  const exec = standInExec()
-  await t.exception(inLayer(() => commit(exec, form('commit'))), /No message: no commit line next \(open\), no note given/)
   t.is(git(layer, 'status', '--porcelain'), '?? workspace/', 'nothing committed')
 })
 
-test('cpi/task/commit: no commit line next, a note given: what is new committed, its message, pushed, nothing appended', async (t) => {
-  const { a, exec, v } = await committing(['the copies in'])
-  t.alike([v.closes, v.signedOff, v.committed, entries().length], [null, null, true, 0])
+test('cpi/task/commit: no commit line next, a note given: what is new committed, its message, pushed, nothing appended; no note, `In <label>: what is new`', async (t) => {
+  let { a, exec, v } = await committing(['the copies in'])
+  t.alike([v.closes, v.committed, entries().length], [null, true, 0])
   t.absent('run' in exec, 'no request possible, the exec log and step alone')
   t.is(subject(), 'the copies in', 'pushed, the note its message')
   t.is(v.head, git(layer, 'rev-parse', 'HEAD'))
-  t.ok(a.message.startsWith('Committed: the copies in (') && a.message.endsWith('; pushed to origin\'s task/x.'), a.message)
-  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'info'], ['verbose', 'commit'], ['verbose', 'push'], ['info', 'committed']])
+  t.is(a.message, `Committed: the copies in (${git(layer, 'rev-parse', '--short', 'HEAD')}); pushed to origin's task/x.\nReport: no case.`)
+  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'report'], ['verbose', 'commit'], ['verbose', 'push'], ['info', 'committed']])
+  add('done', 'open', 'task-leader', 'the layer opened')
+  ;({ a, v } = await committing())
+  t.alike([v.closes, v.committed, entries().length, subject()], [null, true, 1, 'In open: what is new'], 'no note, none to take: never refused, the position\'s label, nothing appended')
 })
 
-test('cpi/task/commit: a commit line next, its own done appended to the step log, no request to cpi/task/log, signedOff the walk\'s, Step <labels>: <note>, pushed; again nothing appended', async (t) => {
-  add('done', 'open', 'task-leader', 'the layer opened')
+test('cpi/task/commit: a commit line next, its own done appended to the step log, no request to cpi/task/log, Step <labels>: <note>, or Step <labels> without a note, pushed, the report printed; again nothing appended', async (t) => {
   add('done', 'plan', 'task-leader', 'the plan made')
   let r = await committing()
-  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'info'], ['verbose', 'done'], ['verbose', 'commit'], ['verbose', 'push'], ['info', 'committed']], 'its done its own step, no request')
-  t.alike([last().event, last().step, last().by, last().signedOff, last().note], ['done', 'commit', 'task-leader', false, 'the plan made'], 'its own done appended')
-  t.alike([r.v.closes, r.v.signedOff, r.v.committed], [['open', 'plan'], false, true])
+  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'report'], ['verbose', 'done'], ['verbose', 'commit'], ['verbose', 'push'], ['info', 'committed']], 'its done its own step, no request')
+  t.alike(Object.keys(last()), ['time', 'event', 'step', 'by', 'note'], 'no signedOff written')
+  t.alike([last().event, last().step, last().by, last().note], ['done', 'commit', 'task-leader', 'the plan made'], 'its own done appended')
+  t.alike([r.v.closes, r.v.committed], [['open', 'plan'], true])
+  t.absent('signedOff' in r.v, 'no signedOff')
   t.is(subject(), 'Step open, plan: the plan made')
-  t.ok(r.a.message.includes(', its done logged, signedOff false; pushed'), r.a.message)
+  t.ok(r.a.message.includes(', its done logged; pushed to origin\'s task/x.\nReport: 1 case:\nplan: a C line, no checkpoint with the collaborator'), r.a.message)
+  t.alike(r.a.attachments[1].value.map(c => [c.case, c.step]), [['unchecked', 'plan']], 'the report for the lines it closes attached')
+  t.is(r.exec.entries.at(-1).line.includes('Report'), false, 'the report printed, not logged')
   t.is(git(layer, 'status', '--porcelain'), '', 'the log\'s entry committed with it')
   // again: the position the commit line done; nothing appended, nothing new
   const n = entries().length
   r = await committing()
-  t.alike([r.v.closes, r.v.signedOff, r.v.committed, entries().length], [['open', 'plan'], false, false, n])
-  t.is(r.a.message, 'Nothing new to commit; pushed to origin\'s task/x.')
+  t.alike([r.v.closes, r.v.committed, entries().length], [['open', 'plan'], false, n])
+  t.is(r.a.message.split('\n')[0], 'Nothing new to commit; pushed to origin\'s task/x.')
   // again with a note: what is new committed, its message, nothing appended
   put(layer, 'research/notes.md', '# Notes\n')
   r = await committing(['another'])
   t.alike([r.v.closes, r.v.committed, entries().length, subject()], [null, true, n, 'another'])
 })
 
-test('cpi/task/commit: a sign-off awaited, no note thrown; signed off, its commit line signed off', async (t) => {
+test('cpi/task/commit: a sign-off awaited or a `C` line without its checkpoint: committed, the report saying it', async (t) => {
   add('done', 'plan-review', 'reviewer', 'the plan reviewed')
-  await refusing(t, [], /No message: no commit line next \(plan-review, its sign-off awaited\), no note given/)
-  add('signed-off', 'plan-review', 'reviewer', 'the plan signed off')
-  const { v } = await committing()
-  t.alike([v.closes, v.signedOff, last().signedOff, subject()], [['plan-review'], true, true, 'Step plan-review: the plan signed off'])
+  const { a, v } = await committing()
+  t.alike([v.closes, v.committed, last().step, subject()], [['plan-review'], true, 'commit', 'Step plan-review: the plan reviewed'], 'its sign-off awaited, committed all the same')
+  t.alike(a.attachments[1].value.map(c => [c.case, c.step]), [['unsigned', 'plan-review'], ['unchecked', 'plan-review']])
+  t.ok(a.message.endsWith('\nReport: 2 cases:\nplan-review: a review, no signed-off\nplan-review: a C line, no checkpoint with the collaborator'), a.message)
 })
 
-test('cpi/task/commit: code in an additional repository thrown, nothing appended, nothing committed; info passing', async (t) => {
+test('cpi/task/commit: code in an additional repository committed, no info-only check at a commit', async (t) => {
   add('done', 'setup', 'task-leader', 'the copies set up')
   add('done', 'update', 'task-leader', 'nothing moved on')
   add('done', 'baseline', 'task-leader', 'baseline passed')
   add('done', 'module', 'implementer', 'the module done')
-  add('signed-off', 'module', 'reviewer', 'the module signed off')
+  add('signed-off', 'module', 'reviewer', '')
   put(layer, `workspace/also/${repo}/index.js`, 'export default 2\n')
+  const { v, exec } = await committing()
+  t.alike([v.closes, v.committed, subject()], [['setup', 'update', 'baseline', 'module'], true, 'Step setup, update, baseline, module'], 'without a note: Step <labels> alone')
+  t.is(last().note, '', 'its done\'s note empty, the message never stored as a note')
+  t.is(git(layer, 'show', 'HEAD:workspace/also/pkg-org/base-docs-z/index.js'), 'export default 2', 'the code committed')
+  t.absent(exec.entries.some(e => e.event === 'info'), 'no info-only check')
+  // again without a note: nothing appended, Step <labels> alone again
   const n = entries().length
-  const head = git(layer, 'rev-parse', 'HEAD')
-  const exec = standInExec()
-  await t.exception(inLayer(() => commit(exec, form('commit'))), new RegExp(`Code in an additional repository \\(info only\\): ${repo} \\(index\\.js\\); nothing written`))
-  t.alike([entries().length, git(layer, 'rev-parse', 'HEAD')], [n, head], 'nothing appended, nothing committed')
-  put(layer, `workspace/also/${repo}/index.js`, BASE['index.js'])
-  put(layer, `workspace/also/${repo}/README.md`, '# base-docs-z\n\nInfo, changed.\n')
-  const { v } = await committing()
-  t.alike([v.closes, v.signedOff, subject()], [['setup', 'update', 'baseline', 'module'], true, 'Step setup, update, baseline, module: the module signed off'])
+  put(layer, 'research/again.md', '# Again\n')
+  const again = await committing()
+  t.alike([again.v.closes, again.v.committed, entries().length, subject()], [['setup', 'update', 'baseline', 'module'], true, n, 'Step setup, update, baseline, module'], 'a rerun: Step <labels> again, not Step <labels>: Step <labels>')
 })
 
-test('cpi/task/commit: an entry out of order passed over, the commit from the entries placed', async (t) => {
+test('cpi/task/commit: a late entry for a line above placed on it, the commit from every entry', async (t) => {
   add('done', 'package', 'implementer', 'the package done')
-  add('done', 'plan', 'task-leader', 'out of order, naming a line above the position')
+  add('done', 'plan', 'task-leader', 'late, naming a line above the position')
   add('signed-off', 'package', 'reviewer', 'the package signed off')
   const { v } = await committing()
-  t.alike([v.closes, v.signedOff, last().note, subject()], [['package'], true, 'the package signed off', 'Step package: the package signed off'])
+  t.alike([v.closes, last().note, subject()], [['package'], 'the package signed off', 'Step package: the package signed off'])
 })
 
 test('cpi/task/commit: a refused push stopped, nothing forced, the commit kept; brought together by hand, again the push alone', async (t) => {
@@ -235,9 +241,9 @@ test('cpi/task/commit --dry-run: what it would commit said, nothing appended, co
   const before = [read(join(layer, 'steps.jsonl')), git(layer, 'rev-parse', 'HEAD'), git(layer, 'status', '--porcelain'), git(cpi, 'ls-remote', '--heads', 'origin')]
   const exec = standInExec()
   const a = await inLayer(() => commit(exec, form('commit', [], { 'dry-run': true })))
-  t.is(a.message, 'Dry run: Step push, integrate, release, ripple: ripple done, its done would be appended, signedOff false; what is new would be committed and pushed to origin\'s task/x; nothing written.')
-  t.alike(a.attachments[0].value, { closes: ['push', 'integrate', 'release', 'ripple'], signedOff: false, committed: false, head: before[1] })
-  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'info'], ['info', 'dryRun']])
+  t.is(a.message, 'Dry run: Step push, integrate, release, ripple: ripple done, its done would be appended; what is new would be committed and pushed to origin\'s task/x; nothing written.\nReport: no case.')
+  t.alike(a.attachments[0].value, { closes: ['push', 'integrate', 'release', 'ripple'], committed: false, head: before[1] })
+  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'report'], ['info', 'dryRun']])
   t.alike([read(join(layer, 'steps.jsonl')), git(layer, 'rev-parse', 'HEAD'), git(layer, 'status', '--porcelain'), git(cpi, 'ls-remote', '--heads', 'origin')], before, 'nothing appended, committed or pushed')
 })
 

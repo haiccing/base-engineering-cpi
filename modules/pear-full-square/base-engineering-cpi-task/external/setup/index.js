@@ -4,10 +4,11 @@
 // .git; its commit recorded in workspace/bases.json (lib/workspace.js), its
 // base; the ignore line of the packages' modules/node_modules/ in the
 // layer's .gitignore, once. --also: an additional repository (info only,
-// but CPI's and the own third-party repositories' code: lib/info.js)
-// copied as is but its .git and modules/node_modules/ (CPI also its
-// sources/, never copied; CPI's repository its origin's, lib/cpi.js) into
-// workspace/also/<org>/<name>, its commit recorded. Either, there with its
+// but the own third-party repositories' and the builder package's code:
+// lib/info.js) copied as is but its .git and modules/node_modules/ into
+// workspace/also/<org>/<name>, its commit recorded; CPI never one (its
+// repository its origin's, lib/cpi.js), refused: its changes on
+// main-update/<label>. Either, there with its
 // base, run again: nothing done, said. --new, with --also: a new
 // repository (created by a person, no commit yet, or to be, in place of
 // the one there now), its copy the repository as it is, with its commits
@@ -45,12 +46,11 @@ function ignored () {
 
 // The repository into its folder from its clone p, its base recorded; ->
 // its commit.
-function placed ({ name, dir, p, also, fresh, cpi }) {
+function placed ({ name, dir, p, also, fresh }) {
   const commit = fresh ? EMPTY_TREE : mainOf(p)
   if (commit === EMPTY_TREE && !fresh) throw new Error(`${name}: no commit, a new repository (cpi/task/setup ${name} --also --new); nothing set up`)
   run('rm', ['-rf', `${p}/.git`])
   if (also) run('rm', ['-rf', `${p}/modules/node_modules`])
-  if (also && name === originOf(cpi)) run('rm', ['-rf', `${p}/sources`])
   run('mkdir', ['-p', dir.slice(0, dir.lastIndexOf('/'))])
   run('cp', ['-a', p, dir])
   if (!also) ignored()
@@ -79,6 +79,7 @@ export async function setup (exec, { args = [], flags = {} } = {}) {
   const cpi = cpiOf('.')
   const dir = also ? `${ALSO}/${name}` : `workspace/${name}`
   if (also) {
+    if (name === originOf(cpi)) throw new Error(`${USAGE}: ${name}, CPI, never an additional repository: its changes on main-update/<label>`)
     const pkgs = packages(cpi)
     if (pkgs.includes(name) || pkgs.some(p => existsSync(`workspace/${p}/modules/${name}`))) throw new Error(`${USAGE}: ${name}, a package of the task or a module one carries, updated within the package, not --also`)
   }
@@ -100,7 +101,7 @@ export async function setup (exec, { args = [], flags = {} } = {}) {
   try {
     const p = `${tmp}/p`
     await exec.step('clone', `${name} cloned.`, () => run('git', ['clone', '-q', '--depth', '1', `https://github.com/${name}`, p]))
-    commit = await exec.step('copy', c => `${dir}: copied in, its base ${c.slice(0, 7)} recorded.`, () => placed({ name, dir, p, also, fresh, cpi }))
+    commit = await exec.step('copy', c => `${dir}: copied in, its base ${c.slice(0, 7)} recorded.`, () => placed({ name, dir, p, also, fresh }))
   } finally { rmSync(tmp, { recursive: true, force: true }) }
   const said = `Set up: ${name} into ${dir}, its base ${commit === EMPTY_TREE ? 'git\'s empty tree (a new repository)' : commit.slice(0, 7)}; nothing committed.`
   exec.log('info', 'setUp', said)

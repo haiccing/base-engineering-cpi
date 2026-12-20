@@ -2,8 +2,8 @@
 // position (README.md beside it): the route its line carries, or one given,
 // or the lines given; a failure's evaluation line (--evaluate), the route's
 // lines then after it while it is not yet logged. Nothing written: the task
-// leader adds them. Where the list stands is the walk's, judged by none: the
-// route the task leader's; an entry the walk cannot place passed over.
+// leader adds them. Where the list stands is the walk's, every entry placed,
+// judged by none: the route the task leader's.
 import { readFileSync, existsSync } from 'bare-fs'
 import { join } from 'bare-path'
 import { named, parseLine, evaluationLine, failedOf, LABEL, routeOf, parseRoute, routeLines, planItems, anchorOf, readLayerOver, LIST, PLAN } from 'base-engineering-cpi'

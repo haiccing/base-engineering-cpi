@@ -14,16 +14,16 @@
 //               (cpi/task/check), measure (cpi/task/measure), log
 //               (cpi/task/log); open (cpi/task/open, a layer opened),
 //               commit (cpi/task/commit, a commit line: its own done
-//               appended, the info-only check, the layer committed and
-//               pushed), close (cpi/task/close, a layer deleted); setup
+//               appended, the layer committed and pushed, the report
+//               printed, nothing refused), close (cpi/task/close, a layer deleted); setup
 //               (cpi/task/setup, a repository into the workspace), update
 //               (cpi/task/update, a package brought up from sources, its
 //               modules and its base folders, the builder's), rebase
 //               (cpi/task/rebase, a copy brought up to its main), test
 //               (cpi/task/test, a package pre-released, its module copies
-//               equal); local's: push (cpi/task/push, the signed-off change
-//               into the package's and the additional repositories,
-//               signoff.package), integrate (cpi/task/integrate, the
+//               equal); local's: push (cpi/task/push, the info-only check,
+//               then the signed-off change into the package's and the
+//               additional repositories, signoff.package), integrate (cpi/task/integrate, the
 //               packages including it deployed and tested,
 //               signoff.integration), publish (cpi/task/publish, a
 //               package's own release), pushRequest (cpi/task/push-request,

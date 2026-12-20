@@ -9,7 +9,7 @@ The tests of `next`, `add`, `take`, `pull` and `close`.
 ## Tests
 
 - **cpi/plan/next**: the tasks in progress, each its next line from its layer's remote branch, the commands cpi/task's; one not read, said; nothing written.
-- **cpi/plan/next**: a task with an out-of-order log, its next line from the placed entries, not a problem; the unplaced reported beside it, warned.
+- **cpi/plan/next**: a task with a late entry, placed above, its next line from every entry placed, no warning.
 - **cpi/plan/next**: nothing in progress, the backlog's first; the backlog empty, said.
 - **cpi/plan/next**: the pages not valid, thrown, each problem said.
 - **cpi/plan/next**: not CPI's main, a layer or neither, thrown.

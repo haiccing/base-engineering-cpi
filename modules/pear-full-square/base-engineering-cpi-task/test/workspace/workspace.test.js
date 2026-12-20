@@ -15,7 +15,7 @@
 // bundle/base-update. The handlers' own folders in a scratch TMPDIR, none
 // left. setup: its usage, not a layer; both packages, a run each, their
 // bases, the ignore line once; a module a package carries refused --also;
-// an empty repository without --new thrown, nothing set up; --also; --also
+// CPI refused --also, never an additional repository; an empty repository without --new thrown, nothing set up; --also; --also
 // --new from a repository with commits and from an empty one, the empty
 // tree their base; again nothing; a package again, nothing done. update:
 // its usage, not a package of the task set up; a LICENSE-only package, no
@@ -146,8 +146,10 @@ test('cpi/task/setup: both packages, a run each, their bases recorded, the ignor
   t.alike(readdirSync(tmp), [], 'its folder removed')
 })
 
-test('cpi/task/setup: --also; a module a package carries refused; an empty repository without --new thrown; --also --new, the empty tree its base; again nothing', async (t) => {
+test('cpi/task/setup: --also; a module a package carries refused; CPI refused; an empty repository without --new thrown; --also --new, the empty tree its base; again nothing', async (t) => {
   await refused(t, setup, 'setup', [SHARED], { also: true }, /mod-org\/base-package-builder, a package of the task or a module one carries/)
+  for (const flags of [{ also: true }, { also: true, 'dry-run': true }]) await refused(t, setup, 'setup', ['test-org/cpi-z'], flags, /test-org\/cpi-z, CPI, never an additional repository: its changes on main-update\/<label>/, `CPI refused${flags['dry-run'] ? ', a dry run' : ''}`)
+  t.alike([existsSync(ws('also/test-org/cpi-z')), bases()['test-org/cpi-z']], [false, undefined], 'CPI not set up')
   await refused(t, setup, 'setup', [EMPTY], { also: true }, /pkg-org\/base-docs-empty: no commit, a new repository \(cpi\/task\/setup pkg-org\/base-docs-empty --also --new\); nothing set up/)
   t.alike([existsSync(ws(`also/${EMPTY}`)), bases()[EMPTY]], [false, undefined], 'nothing set up')
   let r = await running(setup, 'setup', [DOCS], { also: true })

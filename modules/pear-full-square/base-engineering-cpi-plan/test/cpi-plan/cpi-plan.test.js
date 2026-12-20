@@ -52,7 +52,7 @@ function main (wip, backlog, layers = {}) {
 const form = (action, at, args = []) => ({ protocol: 'cpi/plan', action, uri: ['.'], args, flags: { at } })
 
 test('cpi/plan/next: the tasks in progress, each its next line from its layer\'s remote branch, the commands cpi/task\'s; one not read, said; nothing written', async (t) => {
-  const failed = [ev('done', 'plan'), point(false), ev('done', 'module', 'implementer'), ev('failed', 'module', 'task-leader', 'its tests failed')]
+  const failed = [ev('done', 'plan'), point(), ev('done', 'module', 'implementer'), ev('failed', 'module', 'task-leader', 'its tests failed')]
   const dir = main(['- `one`: the first task.', '  - `pulled`: a line it pulls in.', '- `two`: the second task.', '- `three`: no layer yet.'], ['- `later`: a task to do.'], {
     one: { lines: LINES, events: [ev('done', 'plan')] },
     two: { lines: LINES, events: failed }
@@ -65,23 +65,24 @@ test('cpi/plan/next: the tasks in progress, each its next line from its layer\'s
   t.is(lines[0], `one: ${as('one')}: Next: commit [A cloud]: the layer committed and pushed; its action \`commit.js\`.`)
   t.is(lines[1], `two: ${as('two')}: Evaluate the failure of module (its tests failed): its evaluation to add, cpi/task/route --evaluate; then resume, route or halt, the task leader with the collaborator.`, 'a task\'s command, cpi/task\'s')
   t.ok(lines[2].startsWith('three: not read, origin/task/three: not there'), 'a task with no layer, said')
-  t.alike(a.attachments[0].value.map(v => [v.label, v.next?.step ?? v.next?.evaluate ?? null, v.unplaced ?? null]), [['one', 'commit', []], ['two', 'module', []], ['three', null, null]], 'the pulled-in line not a task; none out of order')
+  t.alike(a.attachments[0].value.map(v => [v.label, v.next?.step ?? v.next?.evaluate ?? null]), [['one', 'commit'], ['two', 'module'], ['three', null]], 'the pulled-in line not a task')
+  t.absent(a.attachments[0].value.some(v => 'unplaced' in v), 'nothing unplaced')
   t.is(a.attachments[0].value[1].next.command, 'cpi/task/route --evaluate')
   t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'task'], ['verbose', 'task'], ['verbose', 'task'], ['info', 'said']])
   t.is(git(dir, 'status', '--porcelain'), '', 'nothing written')
 })
 
-test('cpi/plan/next: a task with an out-of-order log, its next line from the placed entries, not a problem; the unplaced reported beside it, warned', async (t) => {
-  const late = ev('done', 'plan', 'task-leader', 'plan again, out of order')
-  const dir = main(['- `one`: the first task.'], [], { one: { lines: LINES, events: [ev('done', 'plan'), point(false), late, ev('done', 'module', 'implementer')] } })
+test('cpi/plan/next: a task with a late entry, placed above, its next line from every entry placed, no warning', async (t) => {
+  const late = ev('done', 'plan', 'task-leader', 'plan again, late')
+  const dir = main(['- `one`: the first task.'], [], { one: { lines: LINES, events: [ev('done', 'plan'), point(), late, ev('done', 'module', 'implementer')] } })
   const exec = standInExec()
   const a = await next(exec, form('next', dir))
-  t.ok(a.message.split('\n')[1].endsWith('Awaiting: module, done, its sign-off awaited (the reviewer).'), 'its next line said')
+  t.ok(a.message.split('\n')[1].endsWith('Awaiting: module, done, its sign-off awaited (the reviewer).'), 'its next line said, the late entry placed above')
   const v = a.attachments[0].value[0]
   t.absent(v.problem, 'not a problem')
-  t.alike(v.unplaced, [{ entry: 3, event: 'done', step: 'plan', note: 'plan again, out of order' }], 'the unplaced beside it')
-  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'task'], ['warn', 'unplaced'], ['info', 'said']])
-  t.is(exec.entries[2].line, 'one: out of order, not placed: entry 3 (done plan); the digest\'s.')
+  t.absent('unplaced' in v, 'nothing unplaced')
+  t.alike(v.next.last, { event: 'done', step: 'module', note: 'module done' }, 'from every entry')
+  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['verbose', 'task'], ['info', 'said']], 'no warning')
 })
 
 test('cpi/plan/next: nothing in progress, the backlog\'s first; the backlog empty, said', async (t) => {

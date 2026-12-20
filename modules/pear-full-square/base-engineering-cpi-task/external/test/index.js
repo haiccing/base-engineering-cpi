@@ -13,7 +13,7 @@
 // module copies, modules/README.md, third-party.json, test-reports/) is
 // pushed with it. A unit failing, thrown, its totals said. The argument a
 // package of the task (lib/workspace.js's packages). The info check not
-// here: cpi/task/commit's, its one place. --dry-run: the checks, nothing
+// here: cpi/task/push's, its one place. --dry-run: the checks, nothing
 // seeded, built or run.
 import process from 'bare-process'
 import { inLayer, cpiOf, packages, carried, same, listOf, seedBuild, workspaceRoot, preRelease, readJson } from 'base-engineering-cpi'

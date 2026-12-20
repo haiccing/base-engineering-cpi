@@ -6,7 +6,7 @@ A task's actions on its layer, a branch `task/<label>`.
 
 - [next](next/): says the next line not yet logged.
 - [route](route/): prints a route's lines or a failure's evaluation line to add after the position.
-- [check](check/): checks the format of the list and of the log.
+- [check](check/): checks the format of a task's list and of its step log, and reports what it can detect in them.
 - [measure](measure/): measures each step's time, tool runs and failures from the logs.
 - [log](log/): appends an entry to the log.
 - [open](open/): opens a task's layer from `main`'s model task.

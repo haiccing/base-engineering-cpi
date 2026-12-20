@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-engineering-cpi",
-  "content": "23c2c1d96a868d4f0518c56f9b005955ad006007eb8012f067597a12bf048577",
-  "bare": "v1.40.0",
-  "date": "2026-12-19T16:44:23.028Z",
+  "content": "7e37ed665bc1999f414a2565c9bcbdc9209dc1d809702e38ea04c0d31ad41c69",
+  "bare": "v1.40.2",
+  "date": "2026-12-20T20:21:06.728Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -75,12 +75,12 @@
       "unit": "bundle/test modules/pear-full-square/base-engineering-cpi",
       "ok": true,
       "tests": {
-        "passed": 91,
-        "total": 91
+        "passed": 93,
+        "total": 93
       },
       "asserts": {
-        "passed": 655,
-        "total": 655
+        "passed": 748,
+        "total": 748
       },
       "failures": []
     },
@@ -92,8 +92,8 @@
         "total": 42
       },
       "asserts": {
-        "passed": 247,
-        "total": 247
+        "passed": 248,
+        "total": 248
       },
       "failures": []
     },
@@ -105,8 +105,8 @@
         "total": 66
       },
       "asserts": {
-        "passed": 356,
-        "total": 356
+        "passed": 377,
+        "total": 377
       },
       "failures": []
     },

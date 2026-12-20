@@ -8,5 +8,5 @@ The handler that implements `cpi/plan/next`.
 
 ## Attachments
 
-- **tasks**: a task each, `{ label, ref, commit, date, said, next, unplaced }`, or `{ label, problem }`.
+- **tasks**: a task each, `{ label, ref, commit, date, said, next }`, or `{ label, problem }`.
 - **backlog**: with none in progress, the backlog's first line, `{ label, text }`, or `null`.

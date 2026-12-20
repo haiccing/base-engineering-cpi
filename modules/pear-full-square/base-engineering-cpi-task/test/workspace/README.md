@@ -10,7 +10,7 @@ The tests of the workspace's actions: `setup`, `update`, `rebase`, `test`.
 
 - **cpi/task/setup**: its usage; not a layer's root thrown.
 - **cpi/task/setup**: both packages, a run each, their bases recorded, the ignore line once.
-- **cpi/task/setup**: --also; a module a package carries refused; an empty repository without --new thrown; --also --new, the empty tree its base; again nothing.
+- **cpi/task/setup**: --also; a module a package carries refused; CPI refused; an empty repository without --new thrown; --also --new, the empty tree its base; again nothing.
 - **cpi/task/setup**: a package again, there with its base: nothing done, its modules/node_modules/ as it was.
 - **cpi/task/update**: its usage; not a package of the task set up, absent, mistyped or additional, --bases too; a LICENSE-only package, no modules and no base, nothing; the builder moved on, replaced, its base its main, movedOn removed.
 - **cpi/task/update**: moved on with other test files, stopped by the builder, nothing replaced.

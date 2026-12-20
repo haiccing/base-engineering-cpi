@@ -15,12 +15,19 @@
 // push request (a rerun, or a module another package of the task carries,
 // sent with the first); a main moved on thrown, named, nothing written. The
 // base package's main not checked (a known issue, README.md). Then each
-// copy the builder wrote committed (`<label>: push request, ...`) and
-// pushed to its main; one with nothing to send, said. --dry-run: the
+// copy the builder wrote committed and pushed to its main, `<label>: push
+// request, from <package>'s release <tag>, engineering-cpi task/<label> at
+// <sha>`: the tag the release's, r-<commit, 7> of the package's
+// signoff.package on its main (cpi/task/publish's), the sha the task's
+// signed-off commit, as push's: the last commit line's, the layer's commit
+// that added its done to the step log (its first appearance in git log --
+// steps.jsonl); either missing, thrown, nothing written. One with nothing
+// to send, said. --dry-run: the
 // builder's dry runs, what it would write said, nothing written, committed
 // or pushed.
 import process from 'bare-process'
-import { inLayer, run, git, cpiOf, packages, bases, carried, readJson, entriesOf, root, copyOf, pushCopy, mainOf } from 'base-engineering-cpi'
+import { readFileSync, existsSync } from 'bare-fs'
+import { inLayer, run, git, cpiOf, packages, bases, carried, readJson, entriesOf, root, copyOf, pushCopy, mainOf, LOG } from 'base-engineering-cpi'
 import { modulePush, basePush } from 'base-package-builder'
 
 const USAGE = 'cpi/task/push-request <org>/<package> [--dry-run]'
@@ -50,6 +57,25 @@ function checked (modules, label, cpi) {
   })
 }
 
+// The release's tag: the package's signoff.package on its main, local's
+// copy, as cpi/task/publish tags it; none, thrown.
+function tagOf (name, cpi) {
+  const commit = readJson(`${copyOf(name, cpi)}/package.json`).signoff?.package?.commit
+  if (!commit) throw new Error(`${name}: no signoff.package on its main, no release (cpi/task/push, cpi/task/publish); nothing written`)
+  return `r-${commit.slice(0, 7)}`
+}
+
+// The task's signed-off commit: the last commit line's, the layer's commit
+// that added its done (the step log's last done of a commit line, as
+// written); none, thrown.
+function signedOf () {
+  const lines = existsSync(LOG) ? readFileSync(LOG, 'utf8').split('\n').filter(Boolean) : []
+  const done = lines.findLast(l => { const e = JSON.parse(l); return e.event === 'done' && e.step === 'commit' })
+  const sha = done && git('log', '--reverse', '--format=%H', '-S', done, '--', LOG).split('\n')[0]
+  if (!sha) throw new Error(`${LOG}: no commit line done and committed, no signed-off commit; nothing written`)
+  return sha
+}
+
 // A copy the builder wrote committed and pushed: -> its commit, null with
 // nothing to commit.
 function sent (at, msg) {
@@ -76,7 +102,7 @@ export async function pushRequest (exec, { args = [], flags = {} } = {}) {
   const release = `workspace/build/${entry.file}`
   const basePkg = readJson(`workspace/${name}/package.json`).base ?? null
   const label = git('symbolic-ref', '--short', 'HEAD').slice('task/'.length)
-  const msg = `${label}: push request, from ${name}'s release, engineering-cpi task/${label}`
+  const msg = `${label}: push request, from ${name}'s release ${tagOf(name, cpi)}, engineering-cpi task/${label} at ${signedOf()}`
 
   const copies = await exec.step('checks', c => `Checked: ${count(c.length, 'module', 'modules')}, each at its base or sent already.`, () => checked(carried(name), label, cpi))
   const baseAt = basePkg && await exec.step('baseCopy', a => `${basePkg}: local's copy ${a}.`, () => copyOf(basePkg, cpi))

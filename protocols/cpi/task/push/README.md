@@ -16,6 +16,7 @@ Pushes a package's signed-off change into its repositories.
 
 - **The change pushed**: the package and its additional repositories pushed into local's copies, then its package sign-off.
 - **Its modules apart**: a changed module goes by push request after release.
+- **The info-only check**: an additional repository's code, the own third-party repositories' and the builder package's apart, stops the push, nothing pushed.
 
 ## Known issues
 

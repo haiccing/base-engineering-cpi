@@ -10,7 +10,7 @@ The tests of the release's actions: `push`, `integrate`, `publish`, `push-reques
 
 - **cpi/task/push**: its usage; not a package of the task, not a commit, not in the layer's history, no base, not a layer, thrown.
 - **cpi/task/push**: a dry run, everything but the push: said, nothing pushed, each copy back to origin/main.
-- **cpi/task/push**: the run: the additional repositories, no info check here, the package and its signoff.package; its modules apart, their repositories not pushed.
+- **cpi/task/push**: the run: the additional repositories, code in one stopping it, nothing pushed, the package and its signoff.package; its modules apart, their repositories not pushed.
 - **cpi/task/push**: again, each there already: nothing pushed, said; a dry run the same.
 - **cpi/task/push**: --also-only, the additional repositories alone, no package.
 - **cpi/task/push**: a main moved on thrown, named; nothing pushed, the copies clean.
@@ -21,7 +21,7 @@ The tests of the release's actions: `push`, `integrate`, `publish`, `push-reques
 - **cpi/task/publish**: an installer, no modules/: haicc-install.sh at its signoff.package; no signoff.integration checked here.
 - **cpi/task/push-request**: its usage; not a package of the task; no release built thrown.
 - **cpi/task/push-request**: a dry run, the builder's dry runs: what it would send said, nothing written, committed or pushed.
-- **cpi/task/push-request**: the run: the changed module and the base folders the release carries written into local's copies, each committed and pushed to its `main`, the module the same and the base folder it does not carry left; again, its own push request there, the same.
+- **cpi/task/push-request**: the run: the changed module and the base folders the release carries written into local's copies, each committed and pushed to its `main` under `<label>: push request, from <package>'s release <tag>, engineering-cpi task/<label> at <sha>`, the module the same and the base folder it does not carry left; again, its own push request there, the same.
 - **cpi/task/push-request**: a module's repository moved on since the package took it thrown, named; nothing written.
 
 ## Left out

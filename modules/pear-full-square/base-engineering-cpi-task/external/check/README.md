@@ -8,4 +8,4 @@ The handler that implements `cpi/task/check`.
 
 ## Attachments
 
-- **None**: the answer carries no attachment.
+- **report**: the report, each case detected a line, none when there is none.

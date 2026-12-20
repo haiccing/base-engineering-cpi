@@ -16,7 +16,10 @@
 //     already (a rerun)
 // A main moved on from its base thrown, named (cpi/task/rebase); a
 // repository with no base thrown, the work cannot be done without it. The
-// info check not here: cpi/task/commit's, its one place.
+// info-only check here, its one place (lib/info.js's additionalCode, the
+// additional repositories at the signed-off commit): an additional
+// repository's code, the own third-party repositories' and the builder
+// package's apart, stops the push, nothing pushed.
 // Then each additional repository's change applied as a diff
 // (modules/node_modules/ left out), committed (`<label>: info, ...`, but
 // one whose code may change), pushed; the package's change applied, then
@@ -31,7 +34,7 @@
 import process from 'bare-process'
 import { openSync, closeSync, mkdtempSync, rmSync } from 'bare-fs'
 import { spawnSync } from 'bare-subprocess'
-import { inLayer, read, run, git, cpiOf, packages, bases, additional, changesAgainst, baseRepo, carriesCode, copyOf, pushCopy, resetCopy, mainOf, writeSignoff } from 'base-engineering-cpi'
+import { inLayer, read, run, git, cpiOf, packages, bases, additional, additionalCode, changesAgainst, baseRepo, carriesCode, copyOf, pushCopy, resetCopy, mainOf, writeSignoff } from 'base-engineering-cpi'
 
 const USAGE = 'cpi/task/push <org>/<package> <signed-off commit> | --also-only <signed-off commit> [--dry-run]'
 const NAME = /^[a-z0-9-]+\/[a-z0-9-]+$/
@@ -101,6 +104,9 @@ function checked ({ name, label, base, signedFull, cpi }, p) {
     if (!p.changed(r, sub)) continue
     alsoAt.push({ repo: r, at: p.clone(r), sub, coded: carriesCode(r, cpi) })
   }
+  // the info-only check: code in an additional repository stops the push
+  const code = additionalCode(additional(signedFull), base, { at: signedFull, cpi })
+  if (code.length) throw new Error(`Code in an additional repository (info only): ${code.map(c => `${c.repo} (${c.code.join(', ')})`).join('; ')}; nothing pushed`)
   for (const { repo, at, sub } of alsoAt) {
     const main = mainOf(at)
     if (main !== base[repo] && !p.already(repo, at, sub)) moved(repo, main)

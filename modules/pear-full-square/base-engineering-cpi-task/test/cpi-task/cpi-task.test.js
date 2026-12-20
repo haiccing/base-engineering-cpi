@@ -3,13 +3,14 @@
 // (base-engineering-cpi's test/stand-in.js): cpi/task/next (the next line by
 // its label, a failure's evaluation, a halt, an evaluation next, the commands
 // it names cpi/task's), cpi/task/route (an evaluation, a route printed),
-// cpi/task/check (well formed, a malformed line), cpi/task/measure (a layer
-// measured; on the entries placed, one out of order left out), cpi/task/log
-// (an entry appended, its flags typed, refused at its boundary or by
-// append's shape check); cpi/task/next over entries out of order, the next
-// line said, the unplaced beside it; each but log reading only, nothing
-// written; not a layer, thrown alike; log --dry-run, the entry checked,
-// nothing appended. Removed after.
+// cpi/task/check (well formed, a malformed line, the report), cpi/task/measure
+// (a layer measured; every entry placed, one whose label is no line counted
+// for the step under way), cpi/task/log (an entry appended, its flags,
+// refused at its boundary or by append's shape check, with on any entry, no
+// --signed-off); cpi/task/next from every entry placed, a late one above, a
+// fix's done awaiting its sign-off, a route's lines reached down first; each
+// but log reading only, nothing written; not a layer, thrown alike; log
+// --dry-run, the entry checked, nothing appended. Removed after.
 import test, { hook } from 'brittle'
 import { readFileSync, rmSync } from 'bare-fs'
 import { join } from 'bare-path'
@@ -19,7 +20,7 @@ import { layer, put, ev, point, commit, scratch, standInExec, COPY } from 'base-
 const line = label => COPY.find(l => l.includes(`] ${label}: `))
 const LINES = [line('plan'), COPY[2], line('module'), COPY[9], line('push')]
 const EVAL = label => `- [C cloud] evaluate ${label}: ${label}'s failure; resume, route or halt (the task leader with the collaborator)`
-const failedLog = () => [ev('done', 'plan'), point(false), ev('done', 'module', 'implementer'), ev('failed', 'module', 'task-leader', 'its tests failed')]
+const failedLog = () => [ev('done', 'plan'), point(), ev('done', 'module', 'implementer'), ev('failed', 'module', 'task-leader', 'its tests failed')]
 const outcome = (o, note = `evaluated: ${o}`) => ({ ...ev('done', 'evaluate module', 'task-leader', note), outcome: o })
 
 const dirs = []
@@ -40,7 +41,7 @@ test('cpi/task/next: the next line not yet logged, by its label, its action said
   t.alike([a.attachments[0].name, a.attachments[0].type, a.attachments[0].value.step], ['next', 'line', 'commit'])
   t.ok(unchanged, 'its list and its log as they were')
   t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['info', 'said']], 'its read a step, what it said at info')
-  t.is((await run(next, stand(LINES, [ev('done', 'plan'), point(false), ev('done', 'module', 'implementer')]), 'next')).a.message, 'Awaiting: module, done, its sign-off awaited (the reviewer).', 'a sign-off awaited')
+  t.is((await run(next, stand(LINES, [ev('done', 'plan'), point(), ev('done', 'module', 'implementer')]), 'next')).a.message, 'Awaiting: module, done, its sign-off awaited (the reviewer).', 'a sign-off awaited')
 })
 
 test('cpi/task/next: a failure, its evaluation to add; a halt; the command cpi/task/route --evaluate', async (t) => {
@@ -80,8 +81,9 @@ test('cpi/task/route: a failure\'s evaluation printed; the route the failed line
 
 test('cpi/task/check: well formed, its lines and its log\'s entries; a malformed line named', async (t) => {
   const r = await run(check, stand(COPY, [ev('done', 'open'), ev('done', 'plan')]), 'check')
-  t.is(r.a, 'Well formed: steps.md, 23 lines; steps.jsonl, 2 entries.')
-  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'format'], ['verbose', 'log'], ['info', 'checked']])
+  t.is(r.a.message, 'Well formed: steps.md, 23 lines; steps.jsonl, 2 entries.\nReport: 1 case:\nplan: a C line, no checkpoint with the collaborator')
+  t.alike(r.exec.entries.map(e => [e.level, e.event]), [['verbose', 'format'], ['verbose', 'log'], ['verbose', 'report'], ['info', 'checked']])
+  t.ok(r.unchanged, 'nothing written')
   await t.exception(check(standInExec(), { flags: { at: stand([COPY[0], '- 4. plan: no brackets (the task leader)']) } }), /Not well formed: steps\.md, 1 problem\.\nline 2: not a step line/)
 })
 
@@ -105,87 +107,108 @@ test('cpi/task/log: an entry appended, its event, label, by and note the argumen
   const file = join(dir, 'steps.jsonl')
   const before = readFileSync(file, 'utf8')
   const exec = standInExec()
-  const a = await log(exec, { protocol: 'cpi/task', action: 'log', uri: ['.'], args: ['done', 'commit', 'task-leader', 'the plan committed'], flags: { at: dir, 'signed-off': 'false' } })
+  const a = await log(exec, { protocol: 'cpi/task', action: 'log', uri: ['.'], args: ['done', 'commit', 'task-leader', 'the plan committed'], flags: { at: dir } })
   t.is(a.message, 'Logged: done commit, by task-leader.')
   const after = readFileSync(file, 'utf8')
   t.ok(after.startsWith(before), 'nothing before it rewritten')
   const entry = JSON.parse(after.slice(before.length))
-  t.alike(Object.keys(entry), ['time', 'event', 'step', 'by', 'signedOff', 'note'], 'its fields in the log\'s order, its time set')
-  t.alike([entry.event, entry.step, entry.by, entry.signedOff, entry.note], ['done', 'commit', 'task-leader', false, 'the plan committed'], '--signed-off=false a boolean')
+  t.alike(Object.keys(entry), ['time', 'event', 'step', 'by', 'note'], 'its fields in the log\'s order, its time set')
+  t.alike([entry.event, entry.step, entry.by, entry.note], ['done', 'commit', 'task-leader', 'the plan committed'])
   t.alike([a.attachments[0].name, a.attachments[0].type, a.attachments[0].value], ['entry', 'entry', entry], 'the entry attached')
   t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'append'], ['info', 'logged']])
   // the line appended, as read back
   const more = async (args, flags) => { await log(standInExec(), { args, flags: { at: dir, ...flags } }); return JSON.parse(readFileSync(file, 'utf8').trim().split('\n').at(-1)) }
   t.is((await more(['signed-off', 'module', 'task-leader', 'settled'], { with: 'collaborator' })).with, 'collaborator', '--with a string')
   t.is((await more(['done', 'evaluate module', 'task-leader', 'resumed'], { outcome: 'resume' })).outcome, 'resume', '--outcome a string; a step with its pointer, one argument')
-  t.is((await more(['done', 'commit', 'task-leader', 'committed'], { 'signed-off': 'true' })).signedOff, true, '--signed-off=true')
 })
 
-test('cpi/task/log: refused at its boundary, or by append\'s shape check, nothing written; not a task\'s layer', async (t) => {
+test('cpi/task/log: refused at its boundary, or by append\'s shape check, nothing written; not a task\'s layer; with on any entry; no --signed-off', async (t) => {
   const dir = stand(LINES, [ev('done', 'plan')])
   const file = join(dir, 'steps.jsonl')
   const before = readFileSync(file, 'utf8')
   const refused = (args, flags, part) => t.exception(log(standInExec(), { args, flags: { at: dir, ...flags } }), part, String(part))
   const four = ['done', 'commit', 'task-leader', 'committed']
   await refused(four.slice(0, 3), {}, /Not an entry: 3 arguments, four wanted; cpi\/task\/log <event> <label> <by> <note>/)
-  await refused(four, { 'signed-off': 'yes' }, /--signed-off=yes: not --signed-off=true or --signed-off=false/)
-  await refused(four, { 'signed-off': true }, /--signed-off: not --signed-off=true or --signed-off=false/)
+  await refused(four, { 'signed-off': 'true' }, /--signed-off: not a flag of cpi\/task\/log/)
   await refused(four, { with: true }, /--with: no value/)
   await refused(four, { signedOff: 'true' }, /--signedOff: not a flag of cpi\/task\/log/)
-  await refused(four, { 'signed-off': 'true', step: 'commit', x: true }, /--step, --x: not a flag of cpi\/task\/log/)
+  await refused(four, { step: 'commit', x: true }, /--step, --x: not a flag of cpi\/task\/log/)
   await refused(['done', 'commit', 'session', 'committed'], {}, /not a step log entry \(by not task-leader/)
   await refused(['done', '9.2', 'implementer', 'done'], {}, /step not a label/)
   await refused(['failed', 'module', 'implementer', ' '], {}, /a failure without its note/)
-  await refused(['done', 'module', 'implementer', 'done'], { with: 'collaborator' }, /with on a signed-off only/)
+  await refused(['done', 'module', 'implementer', 'done'], { with: 'someone' }, /with not collaborator/)
   t.is(readFileSync(file, 'utf8'), before, 'nothing written')
+  for (const event of ['done', 'failed', 'skipped']) {
+    await log(standInExec(), { args: [event, 'module', 'task-leader', `${event}, with the collaborator`], flags: { at: dir, with: 'collaborator' } })
+    t.is(JSON.parse(readFileSync(file, 'utf8').trim().split('\n').at(-1)).with, 'collaborator', `with on a ${event}`)
+  }
   const main = scratch('cpi-main-')
   dirs.push(main)
   put(main, 'wip/README.md', '# wip/\n')
   await t.exception(log(standInExec(), { args: four, flags: { at: main } }), /not a task's layer, no steps\.md/)
 })
 
-test('cpi/task/next: an entry out of order never stopping it: the next line from the placed entries, the unplaced reported beside it, warned; nothing written', async (t) => {
-  const late = ev('done', 'plan', 'task-leader', 'plan again, out of order')
-  const { a, exec, unchanged } = await run(next, stand(LINES, [ev('done', 'plan'), point(false), late, ev('done', 'module', 'implementer')]), 'next')
-  t.is(a.message, 'Awaiting: module, done, its sign-off awaited (the reviewer).', 'the next line, as without it')
-  t.is(a.attachments[0].value.step, 'module')
-  t.alike(a.attachments[1], { name: 'unplaced', type: 'entries', value: [{ entry: 3, event: 'done', step: 'plan', note: 'plan again, out of order' }] })
+test('cpi/task/next: a late entry for a line above placed on it, the next line from every entry; a review with a fix\'s done and no signed-off, its sign-off awaited; nothing written', async (t) => {
+  const late = ev('done', 'plan', 'task-leader', 'plan again, late')
+  const { a, exec, unchanged } = await run(next, stand(LINES, [ev('done', 'plan'), point(), late, ev('done', 'module', 'implementer')]), 'next')
+  t.is(a.message, 'Awaiting: module, done, its sign-off awaited (the reviewer).', 'the late entry placed on plan, above; the position module')
+  t.alike(a.attachments.map(x => x.name), ['next'], 'nothing unplaced, no other attachment')
   t.ok(unchanged, 'its list and its log as they were')
-  t.alike(exec.entries.map(e => [e.level, e.event, e.level === 'warn' ? e.line : null]), [['verbose', 'read', null], ['warn', 'unplaced', 'Out of order, not placed: entry 3 (done plan); the digest\'s.'], ['info', 'said', null]])
-  t.is((await run(next, stand(LINES, [ev('done', 'plan')]), 'next')).a.attachments.length, 1, 'none out of order, no unplaced attachment')
+  t.alike(exec.entries.map(e => [e.level, e.event]), [['verbose', 'read'], ['info', 'said']], 'no warning')
+  const fix = ev('done', 'module', 'task-leader', 'a fix between the review\'s rounds')
+  let r = await run(next, stand(LINES, [ev('done', 'plan'), point(), ev('done', 'module', 'implementer'), fix]), 'next')
+  t.is(r.a.message, 'Awaiting: module, done, its sign-off awaited (the reviewer).', 'a fix\'s done, no signed-off: its sign-off awaited')
+  r = await run(next, stand(LINES, [ev('done', 'plan'), point(), ev('done', 'module', 'implementer'), ev('signed-off', 'module', 'reviewer'), fix]), 'next')
+  t.is(r.a.attachments[0].value.step, 'commit', 'a fix after its signed-off never reopening it')
 })
 
-test('cpi/task/next: an entry out of order after a failure, or after an evaluation\'s route, the answer from the placed entries: the failure\'s own note, the route hint kept', async (t) => {
-  const late = ev('done', 'plan', 'task-leader', 'late, out of order')
+test('cpi/task/next: after a failure, or after an evaluation\'s route, the route\'s lines reached down first: the failure\'s own note, the route hint kept', async (t) => {
   const lines = [line('plan'), line('plan-review'), commit()]
-  let r = await run(next, stand(lines, [ev('done', 'plan'), ev('failed', 'plan-review', 'task-leader', 'back to plan'), late]), 'next')
+  const failed = [ev('done', 'plan'), ev('failed', 'plan-review', 'task-leader', 'back to plan')]
+  let r = await run(next, stand(lines, failed), 'next')
   t.is(r.a.message, 'Evaluate the failure of plan-review (back to plan): its evaluation to add, cpi/task/route --evaluate; then resume, route or halt, the task leader with the collaborator.')
-  t.is(r.a.attachments[0].value.last.note, 'back to plan', 'last the last placed')
-  t.is(r.a.attachments[1].value[0].note, 'late, out of order', 'the unplaced beside it')
-  const routed = [...lines.slice(0, 2), EVAL('plan-review'), commit(), line('plan-review')]
-  r = await run(next, stand(routed, [ev('done', 'plan'), ev('failed', 'plan-review', 'task-leader', 'back to plan'), { ...ev('done', 'evaluate plan-review', 'task-leader', 'routed'), outcome: 'route' }, late]), 'next')
+  t.is(r.a.attachments[0].value.last.note, 'back to plan', 'the failure\'s own note')
+  // an entry after the failure, placed above or with the step under way:
+  // the failure's note still said
+  const after = [ev('done', 'plan', 'task-leader', 'plan fixed, late'), { ...ev('signed-off', 'reviewer', 'task-leader', 'the reviewer\'s profile signed off'), with: 'collaborator' }]
+  r = await run(next, stand(lines, [...failed, ...after]), 'next')
+  t.is(r.a.message, 'Evaluate the failure of plan-review (back to plan): its evaluation to add, cpi/task/route --evaluate; then resume, route or halt, the task leader with the collaborator.', 'an entry after the failure never replacing its note')
+  const routed = [...lines.slice(0, 2), EVAL('plan-review'), line('plan'), commit(), line('plan-review')]
+  const evaluated = [...failed, { ...ev('done', 'evaluate plan-review', 'task-leader', 'routed'), outcome: 'route' }]
+  r = await run(next, stand(routed, evaluated), 'next')
+  t.is(r.a.attachments[0].value.position, 4, 'the route\'s plan, below the evaluation')
   t.ok(r.a.message.endsWith('Its evaluation\'s outcome route: the route\'s lines, added before it, next.'), 'the route hint kept')
-  t.is(r.a.attachments[0].value.last.outcome, 'route')
-  t.is(r.a.attachments[1].value[0].entry, 4, 'the late entry unplaced')
+  r = await run(next, stand(routed, [...evaluated, after[1]]), 'next')
+  t.ok(r.a.message.endsWith('Its evaluation\'s outcome route: the route\'s lines, added before it, next.'), 'a profile\'s sign-off after the evaluation, with the step under way, never losing the route hint')
+  r = await run(next, stand(routed, [...evaluated, ev('done', 'plan', 'task-leader', 'plan again')]), 'next')
+  t.alike([r.a.attachments[0].value.step, r.a.attachments[0].value.position], ['commit', 5], 'plan again placed down first, on the route\'s plan, not the one above')
 })
 
-test('cpi/task/route and cpi/task/measure: on the entries placed, one out of order passed over; measure saying it left out', async (t) => {
-  const failed = [ev('done', 'plan'), ev('done', 'plan-review'), ev('done', 'plan', 'task-leader', 'out of order'), ev('failed', 'plan-review', 'task-leader', 'back to plan')]
+test('cpi/task/route and cpi/task/measure: on every entry placed, one whose label is no line counted for the step under way', async (t) => {
   const lines = [line('plan'), line('plan-review'), commit()]
-  const r = await run(route, stand(lines, failed), 'route', [], { evaluate: true })
-  t.is(r.a, `Evaluation: 1 line to add directly after plan-review; nothing written.\n${EVAL('plan-review')}`)
-  const m = await run(measure, stand(lines, failed), 'measure')
-  t.ok(m.a.message.endsWith('Out of order, not placed, left out: entry 3 (done plan).'), 'the entry left out, said')
-  t.ok(m.a.message.startsWith('Measured: 2 steps, '), 'the entries placed measured')
-  t.is(m.a.attachments[0].value.steps.find(s => s.step === 'plan-review').failed, 1)
+  const events = [ev('done', 'plan'), ev('done', 'plan-review', 'reviewer'), ev('done', 'plan', 'task-leader', 'plan fixed, late'), { ...ev('signed-off', 'reviewer', 'task-leader', 'the reviewer\'s profile signed off'), with: 'collaborator' }, ev('failed', 'plan-review', 'task-leader', 'back to plan')]
+  const r = await run(route, stand(lines, events), 'route', [], { evaluate: true })
+  t.is(r.a, `Evaluation: 1 line to add directly after plan-review; nothing written.\n${EVAL('plan-review')}`, 'the position plan-review, the late entry and the profile\'s moving it not')
+  const m = await run(measure, stand(lines, events), 'measure')
+  const steps = m.a.attachments[0].value.steps
+  t.alike(steps.map(s => [s.step, s.timeMs / 60000, s.failed]), [['plan', 1, 0], ['plan-review', 3, 1]], 'the late plan entry on plan; the profile\'s sign-off, no line, plan-review\'s, the step under way')
+  t.ok(m.a.message.startsWith('Measured: 2 steps, 4 min logged'), m.a.message)
+  t.ok(!m.a.message.includes('left out'), 'nothing left out')
 })
 
-test('cpi/task/check: each entry\'s shape checked itself, a bad one named by its line; an entry out of order not judged', async (t) => {
+test('cpi/task/check: each entry\'s shape checked itself, a bad one named by its line; the report, each case it detects a line, refusing nothing', async (t) => {
   const odd = { ...ev('done', 'plan'), by: 'session' }
   await t.exception(check(standInExec(), { flags: { at: stand(LINES, [ev('done', 'plan'), odd]) } }), /steps\.jsonl:2: not a step log entry \(by not task-leader/)
   await t.exception(check(standInExec(), { flags: { at: stand(LINES, [ev('done', 'plan'), { ...ev('done', 'module'), extra: 1 }]) } }), /steps\.jsonl:2: not a step log entry \(extra not of the shape\)/)
-  const r = await run(check, stand(LINES, [ev('done', 'module', 'implementer'), ev('done', 'plan')]), 'check')
-  t.is(r.a, 'Well formed: steps.md, 5 lines; steps.jsonl, 2 entries.', 'out of order, well formed: not walked')
+  const checkpoint = { ...ev('checkpoint', 'plan'), outcome: 'approved' }
+  const dir = stand(LINES, [ev('done', 'plan'), checkpoint, point(), ev('done', 'module', 'implementer'), ev('done', 'plan', 'task-leader', 'plan again, late')])
+  const r = await run(check, dir, 'check')
+  t.is(r.a.message, 'Well formed: steps.md, 5 lines; steps.jsonl, 5 entries.\nReport: 2 cases:\nmodule: a review, no signed-off\nmodule: a C line, no checkpoint with the collaborator', 'a case a line; plan its checkpoint, no case')
+  t.alike(r.a.attachments[0].value.map(c => [c.case, c.step, c.position]), [['unsigned', 'module', 3], ['unchecked', 'module', 3]], 'the report attached')
+  t.ok(r.unchanged, 'nothing written')
+  const clean = await run(check, stand(LINES, [ev('done', 'plan'), checkpoint, point()]), 'check')
+  t.is(clean.a.message, 'Well formed: steps.md, 5 lines; steps.jsonl, 3 entries.\nReport: no case.')
+  t.alike(clean.a.attachments[0].value, [])
 })
 
 test('cpi/task/route, check and measure: not a task\'s layer, CPI\'s main or neither, thrown as cpi/task/next', async (t) => {
@@ -200,10 +223,10 @@ test('cpi/task/route, check and measure: not a task\'s layer, CPI\'s main or nei
 
 test('cpi/task/log --dry-run: the entry checked, nothing appended to the step log', async (t) => {
   const dir = stand(LINES, [ev('done', 'plan')])
-  const r = await run(log, dir, 'log', ['done', 'commit', 'task-leader', 'the plan committed'], { 'signed-off': 'false', 'dry-run': true })
+  const r = await run(log, dir, 'log', ['done', 'commit', 'task-leader', 'the plan committed'], { 'dry-run': true })
   t.is(r.a.message, 'Dry run: done commit, by task-leader, would be appended to steps.jsonl; nothing appended.')
   const { time, ...v } = r.a.attachments[0].value
-  t.alike([v, Number.isNaN(Date.parse(time))], [{ event: 'done', step: 'commit', by: 'task-leader', note: 'the plan committed', signedOff: false }, false], 'the entry checked, its time set, as append would')
+  t.alike([v, Number.isNaN(Date.parse(time))], [{ event: 'done', step: 'commit', by: 'task-leader', note: 'the plan committed' }, false], 'the entry checked, its time set, as append would')
   t.alike(r.exec.entries.map(e => [e.level, e.event]), [['info', 'dryRun']])
   t.ok(r.unchanged, 'nothing appended')
   await t.exception(log(standInExec(), { args: ['done', 'commit', 'session', 'committed'], flags: { at: dir, 'dry-run': true } }), /not a step log entry \(by not task-leader/, 'a bad entry refused by the same check')

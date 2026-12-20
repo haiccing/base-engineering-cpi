@@ -16,11 +16,12 @@
 // handlers' own folders in a scratch TMPDIR, none left. push: its usage,
 // not a package, not a commit, not in the layer's history, no base, not a
 // layer; a dry run (--dry-run among the flags), nothing pushed, each copy
-// back; the run, the additional repositories (one's code pushed, no info
-// check here; the other's code may change, its message the task's), the
-// package and its signoff.package, its modules apart, their repositories
-// not pushed; again, there already; --also-only; a main moved on thrown,
-// named, nothing pushed. integrate: its usage, not a package; no
+// back; the run, the info-only check (an additional repository's code
+// stopping it, nothing pushed), then the additional repositories (one's
+// info, its message info; the own third-party fork's code, its message the
+// task's), the package and its signoff.package, its modules apart, their
+// repositories not pushed; again, there already; --also-only; a main moved
+// on thrown, named, nothing pushed. integrate: its usage, not a package; no
 // signoff.package thrown; a dry run, nothing run or written; a deployed
 // set failing thrown, its output said, nothing signed off; the run, the
 // workspace differing from its main not checked, movedOn against the
@@ -34,8 +35,10 @@
 // workspace/build/, the package naming a base package: its usage, not a
 // package, no release built; a dry run, nothing written; the run, the
 // changed module and the base folders committed and pushed, the module the
-// same and the base folder the release does not carry left; again, the
-// same; a module's repository moved on, thrown, named, nothing written.
+// same and the base folder the release does not carry left, each under
+// its message naming the release's tag and the task's signed-off commit;
+// again, the same; a module's repository moved on, thrown, named, nothing
+// written.
 // Removed after.
 import test, { hook } from 'brittle'
 import process from 'bare-process'
@@ -187,15 +190,15 @@ test('cpi/task/push: its usage; not a package of the task, not a commit, not in 
 })
 
 // The task's change: the principal module's code, the other module's code
-// too (push unconstrained), the package's README, an additional repository's code (info only
-// by commit's check, not push's), the own third-party fork's code.
+// too (push unconstrained), the package's README, an additional
+// repository's info, the own third-party fork's code.
 let signed
 const before = {}
 test('cpi/task/push: a dry run, everything but the push: said, nothing pushed, each copy back to origin/main', async (t) => {
   put(ws(`${A}/modules/${P}`), 'index.js', 'export const p = 2\n')
   put(ws(`${A}/modules/${Q}`), 'index.js', 'export const q = 2\n')
   put(ws(A), 'README.md', '# base-a, changed\n')
-  put(ws(`also/${DOCS}`), 'index.js', 'export default 2\n')
+  put(ws(`also/${DOCS}`), 'README.md', '# base-docs-z, changed\n')
   put(ws(`also/${FORK}`), 'index.js', 'module.exports = 2\n')
   signed = commitLayer('the change')
   for (const r of Object.keys(ALL)) before[r] = head(r)
@@ -212,12 +215,20 @@ test('cpi/task/push: a dry run, everything but the push: said, nothing pushed, e
   t.alike(readdirSync(tmp), [], 'its folders removed')
 })
 
-test('cpi/task/push: the run: the additional repositories, no info check here, the package and its signoff.package; its modules apart', async (t) => {
+test('cpi/task/push: the run: the additional repositories, code in one stopping it, nothing pushed, the package and its signoff.package; its modules apart', async (t) => {
+  // code in the additional repository: the info-only check stops the push,
+  // a dry run the same
+  put(ws(`also/${DOCS}`), 'index.js', 'export default 2\n')
+  const coded = commitLayer('code in an additional repository')
+  for (const dryRun of [true, false]) await refused(t, push, 'push', [A, coded], {}, new RegExp(`Code in an additional repository \\(info only\\): ${DOCS} \\(index\\.js\\); nothing pushed`), `stopped${dryRun ? ', a dry run' : ''}`, dryRun)
+  t.alike(heads(), Object.keys(ALL).map(k => before[k]), 'nothing pushed')
+  t.ok(Object.keys(ALL).every(clean), 'each copy clean, at origin/main')
+  git(layer, 'reset', '-q', '--hard', signed)
   const r = await running(push, 'push', [A, signed])
   const msg = `x: from engineering-cpi task/x at ${signed}`
   t.alike([head(P), head(Q)], [before[P], before[Q]], 'its modules apart: their repositories not pushed')
   t.alike([shown(A, `modules/${P}/index.js`), shown(A, `modules/${Q}/index.js`)], ['export const p = 2', 'export const q = 2'], 'the package\'s own copies of its modules pushed with it')
-  t.alike([shown(DOCS, 'index.js'), subject(DOCS)], ['export default 2', `x: info, from engineering-cpi task/x at ${signed}`], 'code in an additional repository pushed: the info check cpi/task/commit\'s, not here')
+  t.alike([shown(DOCS, 'README.md'), subject(DOCS)], ['# base-docs-z, changed', `x: info, from engineering-cpi task/x at ${signed}`], 'the additional repository\'s info pushed, its message info')
   t.alike([shown(FORK, 'index.js'), subject(FORK)], ['module.exports = 2', msg], 'the own third-party fork, its code may change, the task\'s message')
   const pj = JSON.parse(shown(A, 'package.json'))
   t.is(subject(A), `x: signoff.package, ${pj.signoff.package.commit}`)
@@ -369,8 +380,16 @@ test('cpi/task/publish: an installer, no modules/: haicc-install.sh at its signo
 // naming its base, base-root, its repository's origin and local's copy.
 const ROOT = 'pkg-org/base-root'
 const ROOT_FILES = { LICENSE: 'MIT\n', 'README.md': '# base-root\n', 'package.json': JSON.stringify({ name: 'base-root', owns: ['docs', 'lib'] }, null, 2) + '\n', 'docs/guide.md': '# Guide\n', 'lib/x.js': 'export default 1\n' }
-const REQUEST = `x: push request, from ${A}'s release, engineering-cpi task/x`
+// The task's signed-off commit: the last commit line's, its done added to
+// the step log by the layer's commit; the release's tag, r-<signoff.package, 7>.
+let REQUEST
 function released () {
+  put(layer, 'steps.jsonl', '{"time":"2026-12-10T10:00:00.000Z","event":"done","step":"commit","by":"task-leader","note":"the closing review signed off"}\n')
+  const sha = commitLayer('Step closing-review: the closing review signed off')
+  put(layer, 'steps.jsonl', `${read(join(layer, 'steps.jsonl'))}{"time":"2026-12-10T11:00:00.000Z","event":"done","step":"push","by":"task-leader","note":"pushed"}\n`)
+  commitLayer('after it, no commit line')
+  const tag = `r-${JSON.parse(shown(A, 'package.json')).signoff.package.commit.slice(0, 7)}`
+  REQUEST = `x: push request, from ${A}'s release ${tag}, engineering-cpi task/x at ${sha}`
   repository(work(ROOT), origins, ROOT, ROOT_FILES)
   git(root, 'clone', '-q', join(origins, `${ROOT}.git`), join(tree, ROOT))
   const pj = { ...JSON.parse(BASE_A['package.json']), base: ROOT, owns: ['own'] }

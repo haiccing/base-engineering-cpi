@@ -13,6 +13,7 @@ Sends a package's changed modules and its base folders by push request, from the
 ## Output
 
 - **The modules**: each changed module written into local's copy of its repository by the builder's `bundle/module-push`, committed and pushed to its `main`.
+- **The message**: each commit's message, `<label>: push request, from <package>'s release <tag>, engineering-cpi task/<label> at <sha>`, the tag the release the copy is taken from, the sha the task's signed-off commit.
 - **The base folders**: where the package names a base, written into local's copy of the package's base package by the builder's `bundle/base-push`, committed and pushed to its `main`.
 - **Same**: a module or a base package with nothing to send, said.
 

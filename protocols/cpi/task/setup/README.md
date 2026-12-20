@@ -9,7 +9,7 @@ Brings a repository into the task's workspace with its base recorded.
 ## Input
 
 - **repository**: the repository, as `<org>/<name>`.
-- **also**: an additional repository, not a package of the task.
+- **also**: an additional repository, not a package of the task; CPI refused, never one.
 - **new**: with **also**, a new repository whose base is git's empty tree.
 
 ## Output

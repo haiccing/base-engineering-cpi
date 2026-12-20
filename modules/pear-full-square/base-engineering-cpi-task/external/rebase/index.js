@@ -10,7 +10,7 @@
 // folder of its own, removed after, and applied to the copy, checked first:
 // a conflict thrown, nothing written; then its base in workspace/bases.json
 // its main. No base recorded: thrown, the work cannot be done without it.
-// The info check not here: cpi/task/commit's, its one place. Nothing
+// The info check not here: cpi/task/push's, its one place. Nothing
 // committed (the next commit line, cpi/task/commit). --dry-run: main
 // fetched and its diff checked against the copy, nothing applied or
 // recorded.

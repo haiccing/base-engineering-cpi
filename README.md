@@ -9,6 +9,10 @@ CPI's functionality as a package: a task's actions on its layer, and the plannin
 - [modules](modules/)
 - [test](test/)
 - [test-reports](test-reports/)
+- [example](example/)
+- [howto](howto/)
+- [mrepo](mrepo/)
+- [name](name/)
 
 ## Usage
 
@@ -29,3 +33,4 @@ CPI's functionality as a package: a task's actions on its layer, and the plannin
 - **Its folders**: declared owned within the builder's: `handlers/mapping/`, `protocols/cpi/`, `test/specific/` and `test-reports/<set>/`.
 - **No mrepo side**: no `protocol.js`, no structure at deploy.
 - **Known issue**: CPI's scripts and these handlers carry the same functionality until CPI runs on the handlers alone.
+- **Known issue**: the builder's specification folders, `example/`, `howto/`, `mrepo/` and `name/`, come in from its base by update and are not the package's own (`builder-layout`).
