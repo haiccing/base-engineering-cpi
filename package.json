@@ -30,7 +30,7 @@
     "Known issue: CPI's planning scripts and the handlers of cpi/plan carry the same functionality until CPI runs on the handlers alone: a fix made twice until then."
   ],
   "signoff": {
-    "package": { "date": "2026-12-21", "commit": "c2ba6b91ed150bf2fe7cb47e499f7d6ab51a7bcf" },
+    "package": { "date": "2027-01-01", "commit": "4c6e94e8bb233c27295e52a2dc2be35f9d00a787" },
     "integration": { "date": "2026-12-21", "commit": "c2ba6b91ed150bf2fe7cb47e499f7d6ab51a7bcf" },
     "regression": null
   }
