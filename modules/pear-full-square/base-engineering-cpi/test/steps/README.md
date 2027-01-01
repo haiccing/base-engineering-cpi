@@ -12,9 +12,14 @@ The tests of `lib/steps.js`.
 - **the walk**: each entry placed at the first line naming it from the position down; one naming none there at the nearest line above, the position kept.
 - **the walk**: an entry whose label is no line placed with the step under way, its state unchanged.
 - **the walk**: its limit, a line repeated directly below the position not reached, each entry naming it on the position.
-- **the entries read as written**: parseEntries, readEntries, their shape not checked again; a line not JSON, or unended, thrown.
-- **the log's entries**: each of the shape, its step a label with its pointer, a bad one refused.
+- **the entries read as written**: parseEntries, their shape not checked again; a line not JSON, or unended, thrown.
+- **the evaluation**: its line printed `A`, its action the task leader's.
+- **closing**: the last line's ending entry, never a `note` or a `waiting`.
+- **the report**: a line failed then done not a case; one failed, not ended and not evaluated, a case.
+- **the log's entries**: each of the shape, a `note`, a `waiting` and `task-creator` among them, its step a label with its pointer, a bad one refused.
 - **the evaluation**: evaluate and its pointer, the failed line's label; the line it names the nearest above it with that label.
+- **the walk**: a line failed, then done, ended, no evaluation needed.
+- **the walk**: a `note` with a line's label and with any word, and a `waiting` on a line, no line's state and not the position changed.
 - **the walk**: a failure's evaluation, its done with its outcome; one without, or an outcome on another line, placed as any.
 - **the log**: appended to only, an existing line never rewritten.
 - **forward only**: the former format refused, its titles not labels, its numbers not steps.
@@ -25,4 +30,4 @@ The tests of `lib/steps.js`.
 - **closing**: the commit line next, the lines it closes and the last one's ending entry from the walk, never refused.
 - **the walk**: a sign-off line with a `done` before or after its `signed-off` never reopened; one with no `signed-off` its sign-off awaited.
 - **the report**: each case of the list and the log detected, a line each; none where there is none.
-- **the walk**: the researcher's run, the one entry not placed, wherever it is.
+- **the walk**: the researcher's run, not placed, wherever it is.

@@ -7,28 +7,14 @@ concept, before the implementation, naming it (`Pattern: <name>`).
 
 ## Links
 
-- [package](package/)
-- [protocol-package](protocol-package/)
-- [handler-mapping](handler-mapping/)
-- [component](component/)
-- [documentation-package](documentation-package/)
-- [app](app/)
-- [unpack](unpack/)
-- [attachment](attachment/)
-- [mrepo-definition](mrepo-definition/)
-- [layer](layer/)
-- [hooks](hooks/)
-- [service](service/)
-- [continuation-script](continuation-script/)
-- [commission](commission/)
-- [documents](documents/)
-- [program](program/)
-- [platform](platform/)
-- [schemas](schemas/)
-- [types](types/)
-- [variants](variants/)
-- [xpath-read](xpath-read/)
-- [howto](howto/)
+- [package-builder](package-builder/): The builder's how-tos, a folder each: how each pattern of a package is implemented.
+
+## Structure
+
+- **A folder a package**: `howto/<package>/<name>/`, `<package>` the name of the package that creates it without `base-`, as a test's family.
+- **Owned**: a package adds its own folder and declares it owned, its base's beside it.
+- **A how-to**: a folder below `howto/` with its page and no page below it; where it can be run, its script beside the page, `steps.haicc`.
+- **Standalone**: it says what can be done and how, and names no page it belongs to; the pages whose reader needs it link to it, their `## See also`, placed by `package/see-also`.
 
 ## Written where
 
@@ -39,3 +25,7 @@ done there: `hdlc`. The how-tos run its tools (`base-package-builder`'s
 `tools/bare`); its
 build writes a sources folder, what an install links (`haicc sources
 link <folder>`).
+
+## Known issues
+
+- **Known issue**: dormant.

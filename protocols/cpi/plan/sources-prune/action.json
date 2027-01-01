@@ -1,0 +1,7 @@
+{
+  "handler": "pear-full-square/base-engineering-cpi-plan/sourcesPrune",
+  "build": true,
+  "runtime": false,
+  "input": "folder",
+  "output": "message"
+}

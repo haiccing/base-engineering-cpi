@@ -11,9 +11,6 @@
 //   run(cmd, args, { env, stderr }) -> stdout as a string, trimmed: read's;
 //     a non-zero status thrown, its command and its stderr said: the work
 //     cannot be done
-//   git(...args) -> run('git', args)
-//   inLayer(at = cwd): thrown unless at is a task layer's root (its branch
-//     task/<label>, its steps.md)
 // An action's own commit, a library call: the files it wrote, only them,
 // committed with the message given, then pushed to origin's branch; run
 // again with its change committed and not pushed, the push alone:
@@ -27,15 +24,9 @@
 //   commitLeft(at, files, message) -> the files given that differ from
 //     HEAD (a commit failed after they were written) committed with the
 //     message (commitFiles): the commit made, or null, none differing
-// A task layer's commit, a library call (cpi/task/commit): what is new
-// there, every change, committed:
-//   commitAll(at, message) -> every change in the working tree, its new
-//     and deleted files among them (what the checkout ignores left out),
-//     committed with the message: the commit made, its short hash; null,
-//     nothing new, nothing committed
 import process from 'bare-process'
 import { spawnSync } from 'bare-subprocess'
-import { mkdtempSync, openSync, closeSync, readFileSync, rmSync, existsSync } from 'bare-fs'
+import { mkdtempSync, openSync, closeSync, readFileSync, rmSync } from 'bare-fs'
 
 export function read (cmd, args, { env, stderr = 'pipe' } = {}) {
   const dir = mkdtempSync(`${process.env.TMPDIR || '/tmp'}/cpi-run-`)
@@ -54,13 +45,6 @@ export function run (cmd, args, opts = {}) {
   const r = read(cmd, args, opts)
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')}: ${String(r.stderr ?? '').trim()}`)
   return String(r.stdout).trim()
-}
-
-export const git = (...args) => run('git', args)
-
-export function inLayer (at = process.cwd()) {
-  const branch = String(read('git', ['-C', at, 'symbolic-ref', '--short', 'HEAD']).stdout).trim()
-  if (!branch.startsWith('task/') || !existsSync(`${at}/steps.md`)) throw new Error(`${at}: not a task layer's root`)
 }
 
 export function commitFiles (at, files, message) {
@@ -93,11 +77,4 @@ export function pushAgain (at, branch) {
 export function commitLeft (at, files, message) {
   if (!run('git', ['-C', at, 'status', '--porcelain', '--', ...files])) return null
   return commitFiles(at, files, message)
-}
-
-export function commitAll (at, message) {
-  run('git', ['-C', at, 'add', '-A'])
-  if (!run('git', ['-C', at, 'status', '--porcelain'])) return null
-  run('git', ['-C', at, 'commit', '-q', '-m', message])
-  return run('git', ['-C', at, 'rev-parse', '--short', 'HEAD'])
 }

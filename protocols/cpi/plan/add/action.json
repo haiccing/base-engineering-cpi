@@ -1,0 +1,7 @@
+{
+  "handler": "pear-full-square/base-engineering-cpi-plan/add",
+  "build": true,
+  "runtime": false,
+  "input": "line",
+  "output": "message"
+}

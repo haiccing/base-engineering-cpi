@@ -2,7 +2,8 @@
 // beside it): its event, its line's label, who did it and its note the
 // arguments; the optional fields flags, --with and --outcome, strings, at
 // the action's boundary; the entry's shape checked once, by append, where
-// it enters, refused on its shape alone; signedOff no longer written, no
+// it enters, refused on its shape alone; a note's label any word, a note and
+// a waiting changing no line (the walk's); signedOff no longer written, no
 // flag for it.
 // --dry-run: the entry checked as append would, nothing appended.
 import { existsSync } from 'bare-fs'

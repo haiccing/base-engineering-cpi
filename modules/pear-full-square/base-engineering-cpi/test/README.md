@@ -11,14 +11,10 @@ The tests of base-engineering-cpi, a folder each, on fixtures the tests make.
 - [modules](modules/)
 - [orgs](orgs/)
 - [packages](packages/)
-- [prerelease](prerelease/)
-- [repos](repos/)
 - [run](run/)
-- [signoff](signoff/)
 - [steps](steps/)
 - [third-party](third-party/)
 - [wip](wip/)
-- [workspace](workspace/)
 
 ## Tests
 
@@ -27,7 +23,5 @@ The tests of base-engineering-cpi, a folder each, on fixtures the tests make.
 
 ## Left out
 
-- **copyOf's clone of a copy not there**: it reaches GitHub, run by local alone.
 - **thirdParty's npm install and GitHub entries**: they reach npm's registry and GitHub, run by the planning list's sources update.
-- **The builder's own build**: `preRelease` runs a stand-in `package-test.js`, the builder's assemble tested by its own tests.
 - **Known issue**: `lib/next.js`, `lib/list.js` and `wip.js`'s `closed` are tested only through the handlers of `cpi/task` and `cpi/plan`.

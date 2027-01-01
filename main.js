@@ -1,160 +1,162 @@
-// The package's dispatcher, its bundle's main (generated: base-package-builder's lib/dispatcher.js).
-// run(target, { args, flags, exec, dryRun, print, env }), two forms. <protocol>/<action>:
-// an entry of its handler mapping (the package's handlers/mapping/mapping.json and
-// the generated bundle/run, bundle/deploy, bundle/test <unit>), answering one
-// structure, { target, ok, message, attachments }, a refusal with refused
-// true; HAICC_BUILD in the environment, a standalone run: an entry run only
-// if its build flag holds. /...: today's entries by path, the aliases
-// meanwhile, unchecked. Started as the program (bare <package>.bundle
-// [target] ..., or bare main.js from its folder): the target (an entry:
-// its answer the last line, exit 0 ok, 1 not, 2 refused; bundle/run and
-// /run its program, the target taken off; a known path, /deploy <folder>
-// its unpacking; anything else, none among it, /run, every argument
+// The package's dispatcher, its bundle's main: the fixed main.js, the same
+// in every package, copied to the package's root by package/assemble
+// (dispatcher/README.md; base-package-builder's README.md, "The
+// dispatcher"). Nothing in it is the package's own: what it dispatches it
+// reads at run time, from the package's folder, or from the bundle's own
+// files when run from it: the mapping (handlers/mapping/mapping.json,
+// generated and checked at assembly, checked at bundling, read here as it
+// is) and the handlers (each imported by its entry's path). The tests by
+// the mapping: test/run and test/run-bag, bundle/test mapped onto
+// test/run-bag, their handlers the test module's, the run and its report
+// there.
+// run(target, { args, flags, exec, dryRun, print, env }), two forms.
+// <protocol>/<action>: an entry of its handler mapping (the package's and
+// the reserved bundle/run, bundle/deploy), answering one structure, {
+// target, ok, message, attachments }, a refusal with refused true;
+// HAICC_BUILD in the environment, a standalone run: an entry run only if
+// its build flag holds. /...: today's entries by path, the aliases
+// meanwhile, unchecked; /test/<name> mapped onto test/run-bag. Started as
+// the program (bare <package>.bundle [target] ..., or bare main.js from its
+// folder): the target (an entry: its answer the last line, exit 0 ok, 1
+// not, 2 refused; bundle/run and /run its program, the target taken off; a
+// known path, /deploy <folder> its unpacking; /test/<record path>, a
+// record path holding /atomic/, a unit's own process, the test module's
+// unit called with it; anything else, none among it, /run, every argument
 // run.js's, as before the handler mapping: the fallback).
 // A handler: fn(exec, form), exec the caller's as given (else the command
-// line's), --dry-run passed on to it with the flags (form.flags['dry-run']).
-// Imported: nothing runs, no handler loaded. Docs: base-package-builder's
-// README.md, "The dispatcher".
+// line's), --dry-run passed on to it with the flags (form.flags['dry-run']);
+// its answer a text, or { ok, message, attachments }, ok false a failed
+// run's.
+// Imported: nothing runs, nothing read, no handler loaded.
 import os from './modules/node_modules/bare-os/index.js'
 import { URL, fileURLToPath } from './modules/node_modules/bare-url/index.js'
-import { spawn } from './modules/node_modules/bare-subprocess/index.js'
+import path from './modules/node_modules/bare-path/index.js'
 
-// The entry points.
-const ENTRIES = {
-}
-// The test units, each run in one process: the package's tests, each
-// carried module's unit tests.
-const UNITS = {
-  "/test/code": () => Promise.all([import("./test/generic/code/run.js")]),
-  "/test/info": () => Promise.all([import("./test/generic/info/run.js")]),
-  "/test/info-in-situ": () => Promise.all([import("./test/generic/info-in-situ/run.js")]),
-  "/test/mrepo": () => Promise.all([import("./test/generic/mrepo/run.js")]),
-  "/test/mrepo-in-situ": () => Promise.all([import("./test/generic/mrepo-in-situ/run.js")]),
-  "/test/package": () => Promise.all([import("./test/generic/package/run.js")]),
-  "/test/principal": () => Promise.all([import("./test/specific/principal/run.js")]),
-  "/test/modules/pear-full-square/base-engineering-cpi": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi/test/backlog/backlog.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/cpi/cpi.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/info/info.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/measure/measure.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/modules/modules.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/orgs/orgs.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/packages/packages.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/prerelease/prerelease.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/repos/repos.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/run/run.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/signoff/signoff.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/steps/steps.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/third-party/third-party.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/wip/wip.test.js"), import("./modules/pear-full-square/base-engineering-cpi/test/workspace/workspace.test.js")]),
-  "/test/modules/pear-full-square/base-engineering-cpi-plan": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi-plan/test/cpi-plan/cpi-plan.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/platform-state/platform-state.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/sources/sources.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/sources-list/sources-list.test.js"), import("./modules/pear-full-square/base-engineering-cpi-plan/test/sources-prune/sources-prune.test.js")]),
-  "/test/modules/pear-full-square/base-engineering-cpi-task": () => Promise.all([import("./modules/pear-full-square/base-engineering-cpi-task/test/cpi-task/cpi-task.test.js"), import("./modules/pear-full-square/base-engineering-cpi-task/test/layer/layer.test.js"), import("./modules/pear-full-square/base-engineering-cpi-task/test/release/release.test.js"), import("./modules/pear-full-square/base-engineering-cpi-task/test/workspace/workspace.test.js")]),
-  "/test/modules/pear-full-square/base-package-builder": () => Promise.all([import("./modules/pear-full-square/base-package-builder/test/assemble/assemble.test.js"), import("./modules/pear-full-square/base-package-builder/test/base-diff/base-diff.test.js"), import("./modules/pear-full-square/base-package-builder/test/base-push/base-push.test.js"), import("./modules/pear-full-square/base-package-builder/test/base-update/base-update.test.js"), import("./modules/pear-full-square/base-package-builder/test/closure/closure.test.js"), import("./modules/pear-full-square/base-package-builder/test/compare/compare.test.js"), import("./modules/pear-full-square/base-package-builder/test/diff/diff.test.js"), import("./modules/pear-full-square/base-package-builder/test/dispatcher/dispatcher.test.js"), import("./modules/pear-full-square/base-package-builder/test/generic/generic.test.js"), import("./modules/pear-full-square/base-package-builder/test/layers/layers.test.js"), import("./modules/pear-full-square/base-package-builder/test/licences/licences.test.js"), import("./modules/pear-full-square/base-package-builder/test/module-push/module-push.test.js"), import("./modules/pear-full-square/base-package-builder/test/module-update/module-update.test.js"), import("./modules/pear-full-square/base-package-builder/test/platforms/platforms.test.js"), import("./modules/pear-full-square/base-package-builder/test/record/record.test.js"), import("./modules/pear-full-square/base-package-builder/test/report/report.test.js"), import("./modules/pear-full-square/base-package-builder/test/summary/summary.test.js"), import("./modules/pear-full-square/base-package-builder/test/validate/validate.test.js"), import("./modules/pear-full-square/base-package-builder/test/walk/walk.test.js")]),
-  "/test/modules/pear-full-square/mrepo-base-info": () => Promise.all([import("./modules/pear-full-square/mrepo-base-info/test/info/info.test.js")]),
-  "/test/modules/pear-full-square/mrepo-base-request": () => Promise.all([import("./modules/pear-full-square/mrepo-base-request/test/boxes/boxes.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/check/check.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/latest/latest.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/pass/pass.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/printed/printed.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/request/request.test.js"), import("./modules/pear-full-square/mrepo-base-request/test/sources/sources.test.js")]),
-  "/test/modules/pear-full-square/mycelium-avro": () => Promise.all([import("./modules/pear-full-square/mycelium-avro/test/avro/avro.test.js")]),
-  "/test/modules/pear-full-square/mycelium-container-document": () => Promise.all([import("./modules/pear-full-square/mycelium-container-document/test/documents/documents.test.js")]),
-  "/test/modules/pear-full-square/mycelium-git": () => Promise.all([import("./modules/pear-full-square/mycelium-git/test/bundle/bundle.test.js"), import("./modules/pear-full-square/mycelium-git/test/engines/engines.test.js"), import("./modules/pear-full-square/mycelium-git/test/hyperdrive/hyperdrive.test.js"), import("./modules/pear-full-square/mycelium-git/test/isogit/isogit.test.js"), import("./modules/pear-full-square/mycelium-git/test/mixed/mixed.test.js"), import("./modules/pear-full-square/mycelium-git/test/native/native.test.js"), import("./modules/pear-full-square/mycelium-git/test/p2pgit/p2pgit.test.js"), import("./modules/pear-full-square/mycelium-git/test/split/split.test.js")]),
-  "/test/modules/pear-full-square/mycelium-topic-folder": () => Promise.all([import("./modules/pear-full-square/mycelium-topic-folder/test/record/record.test.js"), import("./modules/pear-full-square/mycelium-topic-folder/test/stream/stream.test.js")]),
-  "/test/modules/pear-full-square/mycelium-uri": () => Promise.all([import("./modules/pear-full-square/mycelium-uri/test/names/names.test.js"), import("./modules/pear-full-square/mycelium-uri/test/relative/relative.test.js"), import("./modules/pear-full-square/mycelium-uri/test/uri/uri.test.js")]),
-  "/test/modules/pear-full-square/mycelium-value": () => Promise.all([import("./modules/pear-full-square/mycelium-value/test/value/value.test.js")]),
-  "/test/modules/pear-full-square/mycelium-value-json": () => Promise.all([import("./modules/pear-full-square/mycelium-value-json/test/json/json.test.js")]),
-  "/test/modules/pear-full-square/pkgm-base-check": () => Promise.all([import("./modules/pear-full-square/pkgm-base-check/test/mrepo/mrepo.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/package/package.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/patterns/patterns.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/rules/rules.test.js"), import("./modules/pear-full-square/pkgm-base-check/test/tests/tests.test.js")]),
-}
-// The test sets: their tests by name (modules: every module's unit tests).
-const SETS = {"/test/full":["principal","info","code","mrepo","package","modules"],"/test/validate-in-situ":["info-in-situ","mrepo-in-situ"],"/test/validate":["principal","info","code","mrepo","package"]}
-// The units bundle/test takes, by name: the tests and sets but the in-situ ones.
-const TESTS = ["full","validate","modules","code","info","mrepo","package","principal","modules/pear-full-square/base-engineering-cpi","modules/pear-full-square/base-engineering-cpi-plan","modules/pear-full-square/base-engineering-cpi-task","modules/pear-full-square/base-package-builder","modules/pear-full-square/mrepo-base-info","modules/pear-full-square/mrepo-base-request","modules/pear-full-square/mycelium-avro","modules/pear-full-square/mycelium-container-document","modules/pear-full-square/mycelium-git","modules/pear-full-square/mycelium-topic-folder","modules/pear-full-square/mycelium-uri","modules/pear-full-square/mycelium-value","modules/pear-full-square/mycelium-value-json","modules/pear-full-square/pkgm-base-check"]
-// The handler mapping, each entry by its <protocol>/<action>: the package's
-// (handlers/mapping/mapping.json), then the generated (bundle/run, bundle/deploy,
-// bundle/test), each build true, runtime false.
-const MAPPING = {
-  "cpi/task/next": {"protocol":"cpi/task","action":"next","input":"folder","output":"message","handler":"pear-full-square/base-engineering-cpi-task/next","build":true,"runtime":false},
-  "cpi/task/route": {"protocol":"cpi/task","action":"route","input":"route","output":"message","handler":"pear-full-square/base-engineering-cpi-task/route","build":true,"runtime":false},
-  "cpi/task/check": {"protocol":"cpi/task","action":"check","input":"folder","output":"message","handler":"pear-full-square/base-engineering-cpi-task/check","build":true,"runtime":false},
-  "cpi/task/measure": {"protocol":"cpi/task","action":"measure","input":"folder","output":"message","handler":"pear-full-square/base-engineering-cpi-task/measure","build":true,"runtime":false},
-  "cpi/task/log": {"protocol":"cpi/task","action":"log","input":"entry","output":"message","handler":"pear-full-square/base-engineering-cpi-task/log","build":true,"runtime":false},
-  "cpi/task/open": {"protocol":"cpi/task","action":"open","input":"label","output":"message","handler":"pear-full-square/base-engineering-cpi-task/open","build":true,"runtime":false},
-  "cpi/task/commit": {"protocol":"cpi/task","action":"commit","input":"note","output":"message","handler":"pear-full-square/base-engineering-cpi-task/commit","build":true,"runtime":false},
-  "cpi/task/close": {"protocol":"cpi/task","action":"close","input":"label","output":"message","handler":"pear-full-square/base-engineering-cpi-task/close","build":true,"runtime":false},
-  "cpi/task/setup": {"protocol":"cpi/task","action":"setup","input":"repository","output":"message","handler":"pear-full-square/base-engineering-cpi-task/setup","build":true,"runtime":false},
-  "cpi/task/update": {"protocol":"cpi/task","action":"update","input":"package","output":"message","handler":"pear-full-square/base-engineering-cpi-task/update","build":true,"runtime":false},
-  "cpi/task/rebase": {"protocol":"cpi/task","action":"rebase","input":"repository","output":"message","handler":"pear-full-square/base-engineering-cpi-task/rebase","build":true,"runtime":false},
-  "cpi/task/test": {"protocol":"cpi/task","action":"test","input":"package","output":"message","handler":"pear-full-square/base-engineering-cpi-task/test","build":true,"runtime":false},
-  "cpi/task/push": {"protocol":"cpi/task","action":"push","input":"signed-off","output":"message","handler":"pear-full-square/base-engineering-cpi-task/push","build":true,"runtime":false},
-  "cpi/task/integrate": {"protocol":"cpi/task","action":"integrate","input":"package","output":"message","handler":"pear-full-square/base-engineering-cpi-task/integrate","build":true,"runtime":false},
-  "cpi/task/publish": {"protocol":"cpi/task","action":"publish","input":"package","output":"message","handler":"pear-full-square/base-engineering-cpi-task/publish","build":true,"runtime":false},
-  "cpi/task/push-request": {"protocol":"cpi/task","action":"push-request","input":"package","output":"message","handler":"pear-full-square/base-engineering-cpi-task/pushRequest","build":true,"runtime":false},
-  "cpi/plan/next": {"protocol":"cpi/plan","action":"next","input":"folder","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/next","build":true,"runtime":false},
-  "cpi/plan/add": {"protocol":"cpi/plan","action":"add","input":"line","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/add","build":true,"runtime":false},
-  "cpi/plan/take": {"protocol":"cpi/plan","action":"take","input":"label","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/take","build":true,"runtime":false},
-  "cpi/plan/pull": {"protocol":"cpi/plan","action":"pull","input":"pull","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/pull","build":true,"runtime":false},
-  "cpi/plan/close": {"protocol":"cpi/plan","action":"close","input":"label","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/close","build":true,"runtime":false},
-  "cpi/plan/sources": {"protocol":"cpi/plan","action":"sources","input":"refresh","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/sources","build":true,"runtime":false},
-  "cpi/plan/sources-list": {"protocol":"cpi/plan","action":"sources-list","input":"commit","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/sourcesList","build":true,"runtime":false},
-  "cpi/plan/sources-prune": {"protocol":"cpi/plan","action":"sources-prune","input":"folder","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/sourcesPrune","build":true,"runtime":false},
-  "cpi/plan/platform-state": {"protocol":"cpi/plan","action":"platform-state","input":"folder","output":"message","handler":"pear-full-square/base-engineering-cpi-plan/platformState","build":true,"runtime":false},
-  "bundle/deploy": {"protocol":"bundle","action":"deploy","input":"folder","output":"deployed","handler":null,"build":true,"runtime":false},
-  "bundle/test": {"protocol":"bundle","action":"test","input":"unit","output":"report","handler":null,"build":true,"runtime":false},
-}
-// Each mapped entry's handler: its module loaded when it is called.
-const HANDLERS = {
-  "cpi/task/next": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/route": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/check": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/measure": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/log": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/open": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/commit": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/close": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/setup": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/update": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/rebase": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/test": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/push": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/integrate": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/publish": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/task/push-request": () => import("./modules/pear-full-square/base-engineering-cpi-task/index.js"),
-  "cpi/plan/next": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/add": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/take": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/pull": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/close": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/sources": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/sources-list": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/sources-prune": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-  "cpi/plan/platform-state": () => import("./modules/pear-full-square/base-engineering-cpi-plan/index.js"),
-}
+const { join, dirname, resolve } = path
 
-// What a target runs: its units (a set, /test/modules, a unit); null: none.
-export function expand (target) {
-  if (UNITS[target]) return [target]
-  if (target === '/test/modules') return Object.keys(UNITS).filter(u => u.startsWith('/test/modules/'))
-  if (SETS[target]) return SETS[target].flatMap(n => expand(`/test/${n}`) ?? [])
-  return null
-}
-
-// The program to start a unit with: this bundle, else this main.js (its folder).
+// Run from a bundle: the bundle, else null (run from the package's folder).
 const bundle = import.meta.url.includes('.bundle/') ? import.meta.url.slice(0, import.meta.url.indexOf('.bundle/') + '.bundle'.length) : null
-export const self = new URL(bundle ?? import.meta.url).pathname
 
-// Every target in the / form: the entries, the sets, the modules, the units.
-const slashForms = () => [...Object.keys(ENTRIES), ...Object.keys(SETS), ...(Object.keys(UNITS).some(u => u.startsWith('/test/modules/')) ? ['/test/modules'] : []), ...Object.keys(UNITS)]
+// The package's files, where it runs from, read once: the bundle's own
+// (its file read with bare-bundle), else its folder. -> { has(p), read(p),
+// dirs(p), files(p) }, each p a path from the package's top; dirs and files
+// the folders and the files directly in p, in name order.
+let opened = null
+const filesOf = () => (opened ??= open())
+async function open () {
+  const fs = await import('./modules/node_modules/bare-fs/index.js')
+  if (bundle) {
+    const { default: Bundle } = await import('./modules/node_modules/bare-bundle/index.js')
+    const b = Bundle.from(fs.readFileSync(fileURLToPath(bundle)))
+    const keys = Object.keys(b.files)
+    const under = p => keys.filter(k => k.startsWith(`/${p}/`)).map(k => k.slice(p.length + 2))
+    return {
+      has: p => b.exists(`/${p}`),
+      read: p => b.read(`/${p}`).toString(),
+      dirs: p => [...new Set(under(p).filter(r => r.includes('/')).map(r => r.split('/')[0]))].sort(),
+      files: p => under(p).filter(r => !r.includes('/')).sort()
+    }
+  }
+  const root = fileURLToPath(new URL('.', import.meta.url))
+  const at = p => join(root, p)
+  const isDir = p => fs.existsSync(at(p)) && fs.statSync(at(p)).isDirectory()
+  const list = (p, dirs) => isDir(p) ? fs.readdirSync(at(p)).sort().filter(n => isDir(join(p, n)) === dirs) : []
+  return {
+    has: p => fs.existsSync(at(p)),
+    read: p => fs.readFileSync(at(p), 'utf8'),
+    dirs: p => list(p, true),
+    files: p => list(p, false)
+  }
+}
+
+// The entry points a package may have, each a file at its top.
+const ENTRY_POINTS = ['run', 'protocol', 'deploy']
+
+// The handler mapping, each entry by its <protocol>/<action>: the package's
+// (handlers/mapping/mapping.json, read as it is: generated and checked at
+// assembly, checked at bundling), then the reserved, bundle's, each build
+// true, runtime false: bundle/run (a run.js), bundle/deploy (always:
+// reserved).
+const MAPPING = 'handlers/mapping/mapping.json'
+function mappingOf (f, entries) {
+  const all = f.has(MAPPING) ? { ...JSON.parse(f.read(MAPPING)) } : {}
+  const made = (action, input, output) => ({ protocol: 'bundle', action, input, output, handler: null, build: true, runtime: false })
+  if (entries['/run']) all['bundle/run'] = made('run', 'args', 'exit code')
+  all['bundle/deploy'] = made('deploy', 'folder', 'deployed')
+  return all
+}
+
+// The package as it is read, once: its entry points (each loaded when
+// called), its mapping and the protocols it has (bundle always).
+let read = null
+const packageOf = () => (read ??= readPackage())
+async function readPackage () {
+  const f = await filesOf()
+  const entries = Object.fromEntries(ENTRY_POINTS.filter(e => f.has(`${e}.js`)).map(e => [`/${e}`, () => import(`./${e}.js`)]))
+  const mapping = mappingOf(f, entries)
+  const protocols = [...new Set(['bundle', ...Object.values(mapping).map(e => e.protocol)])]
+  return { entries, mapping, protocols }
+}
+// A mapped entry's handler: its module's index.js, by the entry's path
+// (<org>/<module>/<function>), loaded when it is called.
+const moduleOf = handler => import(`./modules/${handler.split('/').slice(0, 2).join('/')}/index.js`)
+
+// The tests' / forms, through test/run-bag's entry, while the package has
+// it: /test/<name> a bag run by its name (mapped onto test/run-bag),
+// /test/<record path> a unit (its path holds /atomic/). -> { name } or {
+// unit }, null: neither.
+const RUN_BAG = 'test/run-bag'
+function testForm (p, target) {
+  if (typeof target !== 'string' || !target.startsWith('/test/') || !p.mapping[RUN_BAG]?.handler) return null
+  const rest = target.slice('/test/'.length)
+  return rest.includes('/atomic/') ? { unit: rest } : { name: rest }
+}
+// A unit's own process: the test module's unit, test/run-bag's handler's
+// module's, called with its record path; its tests run here, brittle's
+// report, its exit code.
+const unitIn = async (p, unit) => (await moduleOf(p.mapping[RUN_BAG].handler)).unit(unit)
+
+// Every target in the / form: the entry points.
+const slashForms = p => Object.keys(p.entries)
 
 // The <protocol>/<action> form: a target under a protocol the mapping has
 // (bundle always).
-const PROTOCOLS = [...new Set(['bundle', ...Object.values(MAPPING).map(e => e.protocol)])]
-const isEntry = target => typeof target === 'string' && PROTOCOLS.some(p => target.startsWith(`${p}/`))
+const isEntry = (p, target) => typeof target === 'string' && p.protocols.some(x => target.startsWith(`${x}/`))
 // The / form: a target by path.
 const isSlash = target => typeof target === 'string' && target.startsWith('/')
 // Imported, neither an entry nor a / form (another protocol, an unknown
 // first argument, none): refused, the one structure, never thrown.
 const unknown = target => refusal(target || null, target ? `Refused: no such target, ${target}: neither an entry nor a / form (a dry run of bundle/ lists them).` : 'Refused: no target, name an entry or a / form (a dry run of bundle/ lists them).')
 
+// The environment given, added for a call: each key set, its value before
+// put back after. fn: the call.
+async function withEnv (env, fn) {
+  if (!env) return fn()
+  const before = Object.fromEntries(Object.keys(env).map(k => [k, os.hasEnv(k) ? os.getEnv(k) : null]))
+  for (const [k, v] of Object.entries(env)) os.setEnv(k, String(v))
+  try { return await fn() } finally { for (const [k, v] of Object.entries(before)) { if (v === null) os.unsetEnv(k); else os.setEnv(k, v) } }
+}
+
 // imported: a target in the <protocol>/<action> form answers the one
 // structure (a refusal returned, never thrown), one neither an entry nor a
-// / form refused alike; a / form as before (an unknown one thrown); args
-// and flags a handler's, dryRun passed on to it with the flags, exec the
-// caller's (else the command line's), print a test's unit lines and a
-// deploy's steps (else standard error), env added to each unit's environment.
+// / form refused alike; /test/<name> test/run-bag's answer, its target the
+// / form; another / form as before (an unknown one thrown); args and flags
+// a handler's, dryRun passed on to it with the flags, exec the caller's
+// (else the command line's), print a deploy's steps (else standard error),
+// env added to the environment for the call (the units started inherit it).
 export async function run (target = '/run', { args = [], flags = {}, exec = null, dryRun = false, print = null, env = null } = {}) {
-  if (isEntry(target)) return answerFor(target, { args, flags, exec, dryRun, print, env, imported: true })
+  const p = await packageOf()
+  if (isEntry(p, target)) return withEnv(env, () => answerFor(p, target, { args, flags, exec, dryRun, print, imported: true }))
   if (!isSlash(target)) return unknown(target)
   if (target === '/') {
-    if (dryRun) return slashForms()
+    if (dryRun) return slashForms(p)
     throw new Error('/ is not run: name an entry (a dry run lists them)')
   }
-  if (ENTRIES[target]) return dryRun ? [target] : ENTRIES[target]()
-  const units = expand(target)
-  if (!units) throw new Error(`no such entry: ${target}`)
-  if (dryRun) return units
-  return runUnits(target, units, { print, env })
+  if (p.entries[target]) return dryRun ? [target] : p.entries[target]()
+  const t = testForm(p, target)
+  if (!t) throw new Error(`no such entry: ${target}`)
+  const a = await withEnv(env, () => answerFor(p, RUN_BAG, { args: [t.name ?? t.unit], flags, exec, dryRun, print, imported: true }))
+  return { ...a, target }
 }
 
 // A standalone run: HAICC_BUILD in the environment (set, any value), read
@@ -163,8 +165,6 @@ const standalone = () => os.hasEnv('HAICC_BUILD')
 // The one output structure; a refusal, the dispatcher's own, before anything runs.
 const answer = (target, ok, message, attachments = []) => ({ target, ok, message, attachments })
 const refusal = (target, message) => ({ target, ok: false, refused: true, message, attachments: [] })
-// A unit's name in the form called (/test/x: bundle/test x).
-const called = unit => `bundle/test ${unit.slice('/test/'.length)}`
 
 // The levels, the most kept first: error and warn always.
 const LEVELS = ['error', 'warn', 'info', 'verbose', 'debug']
@@ -189,9 +189,11 @@ function execOf (protocol, action, level = 'info') {
     const began = Date.now()
     let r
     try { r = await fn() } catch (err) {
+      // time: the step's time said with its failure
       log(lvl, event, `${(typeof line === 'function' ? event : line).replace(/\.$/, '')}: failed, ${err.message} (${Date.now() - began} ms)`)
       throw err
     }
+    // time: the step's time said after its line
     log(lvl, event, `${typeof line === 'function' ? line(r) : line} (${Date.now() - began} ms)`)
     return r
   }
@@ -205,55 +207,36 @@ function execOf (protocol, action, level = 'info') {
 
 // A target in the <protocol>/<action> form answered: refused (an unknown
 // --log level, bundle/ not a dry run, no such entry, not build under
-// HAICC_BUILD, bundle/deploy without deploy.js or a folder, bundle/test
-// without a unit it takes, bundle/run imported), a dry run (the targets
-// attached: bundle/ every entry, its flags, then the / forms; a test its
-// units; bundle/run and bundle/deploy the entry), or run: a test its units,
-// each its own process (its unit lines through print), its result attached
-// as report, its names in the form called; bundle/deploy the package
-// unpacked (its steps through print); a mapped handler, fn(exec, form),
-// exec the caller's as given, else the command line's, form { protocol,
-// action, uri, args, flags }, --dry-run among the flags on a dry run, its
-// message and attachments (a text: its message), a throw not ok, its
+// HAICC_BUILD, bundle/deploy without deploy.js or a folder, bundle/run
+// imported), a dry run (the targets attached: bundle/ every entry, its
+// flags, then the / forms; bundle/run and bundle/deploy the entry), or run:
+// bundle/deploy the package unpacked (its steps through print); a mapped
+// handler, fn(exec, form), exec the caller's as given, else the command
+// line's, form { protocol, action, uri, args, flags }, --dry-run among the
+// flags on a dry run, its message and attachments (a text: its message),
+// ok false where it answers so (a failed run's), a throw not ok, its
 // message the error's.
-async function answerFor (target, { args = [], flags = {}, exec = null, dryRun = false, print = null, env = null, level = 'info', imported = false }) {
+async function answerFor (p, target, { args = [], flags = {}, exec = null, dryRun = false, print = null, level = 'info', imported = false }) {
   if (!LEVELS.includes(level)) return refusal(target, `Refused: --log=${level}, not a level: ${LEVELS.join(', ')}.`)
   if (target === 'bundle/') {
     if (!dryRun) return refusal(target, 'Refused: bundle/ is not run, name an entry (a dry run lists them).')
-    const listed = Object.entries(MAPPING).map(([t, e]) => ({ target: t, build: e.build, runtime: e.runtime }))
-    return answer(target, true, `Dry run: bundle/, ${listed.length} entries and the / forms, nothing run.`, [{ name: 'targets', type: 'targets', value: [...listed, ...slashForms()] }])
+    const listed = Object.entries(p.mapping).map(([t, e]) => ({ target: t, build: e.build, runtime: e.runtime }))
+    return answer(target, true, `Dry run: bundle/, ${listed.length} entries and the / forms, nothing run.`, [{ name: 'targets', type: 'targets', value: [...listed, ...slashForms(p)] }])
   }
-  const e = MAPPING[target]
+  const e = p.mapping[target]
   if (!e) return refusal(target, `Refused: no such entry, ${target} (a dry run of bundle/ lists them).`)
   if (!e.build && standalone()) return refusal(target, `Refused: ${target} is not run standalone, its build flag false (HAICC_BUILD set).`)
-  if (target === 'bundle/deploy' && !ENTRIES['/deploy']) return refusal(target, 'Refused: bundle/deploy, no deploy.js: this package cannot unpack itself.')
-  // console: a test's unit lines, a deploy's steps, on standard error unless the caller takes them
-  const out = print ?? (line => console.error(line))
-  if (target === 'bundle/test') {
-    const [name] = args
-    if (!TESTS.includes(name)) return refusal(target, name ? `Refused: bundle/test ${name}, no such unit (bundle/test takes ${TESTS.join(', ')}).` : `Refused: bundle/test needs a unit, bundle/test <unit>: ${TESTS.join(', ')}.`)
-    const asked = `bundle/test ${name}`
-    const units = expand(`/test/${name}`)
-    const counted = `${units.length} ${units.length === 1 ? 'unit' : 'units'}`
-    if (dryRun) return answer(target, true, `Dry run: ${asked}, ${counted}, nothing run.`, [{ name: 'targets', type: 'targets', value: units.map(called) }])
-    let result
-    try { result = await runUnits(`/test/${name}`, units, { print: out, env, name: called }) } catch (err) {
-      // catch: its units not run (the instance not made, a unit not started): not ok, the error's text
-      return answer(target, false, `Failed: ${asked}, ${err?.message ?? String(err)}`)
-    }
-    const report = { target: asked, ok: result.ok, units: result.units.map(u => ({ ...u, unit: called(u.unit) })) }
-    const failed = report.units.filter(u => !u.ok)
-    const message = failed.length ? [`Failed: ${asked}, ${failed.length} of ${counted}.`, ...failed.map(u => `${u.unit}: ${u.failures.map(failureLine).join('; ') || 'failed'}`)].join('\n') : `Passed: ${asked}, ${counted}.`
-    return answer(target, report.ok, message, [{ name: 'report', type: 'report', value: report }])
-  }
-  // a dry run of a generated entry with no handler (bundle/run, bundle/deploy): the entry
+  if (target === 'bundle/deploy' && !p.entries['/deploy']) return refusal(target, 'Refused: bundle/deploy, no deploy.js: this package cannot unpack itself.')
+  // a dry run of a reserved entry with no handler (bundle/run, bundle/deploy): the entry
   if (dryRun && !e.handler) return answer(target, true, `Dry run: ${target}, nothing run.`, [{ name: 'targets', type: 'targets', value: [e] }])
   if (target === 'bundle/run' && imported) return refusal(target, 'Refused: bundle/run is a program, run from the command line, not imported.')
   if (target === 'bundle/deploy') {
     const [folder] = args
     if (!folder) return refusal(target, 'Refused: bundle/deploy needs a folder, bundle/deploy <folder>.')
+    // console: a deploy's steps, on standard error unless the caller takes them
+    const out = print ?? (line => console.error(line))
     try {
-      const { code, dir } = await deployWith(folder, out, out)
+      const { code, dir } = await deployWith(p, folder, out, out)
       return code === 0 ? answer(target, true, `Deployed: the package unpacked into ${dir}.`) : answer(target, false, `Not deployed: its deploy answered ${code} for ${dir}.`)
     } catch (err) {
       // catch: what the package's deploy threw, or its entry failing to load: not ok, its message the answer's
@@ -261,10 +244,10 @@ async function answerFor (target, { args = [], flags = {}, exec = null, dryRun =
     }
   }
   try {
-    const m = await HANDLERS[target]()
+    const m = await moduleOf(e.handler)
     const fn = m[e.handler.slice(e.handler.lastIndexOf('/') + 1)]
     const a = await fn(exec ?? execOf(e.protocol, e.action, level), { protocol: e.protocol, action: e.action, uri: ['.'], args, flags: dryRun ? { ...flags, 'dry-run': true } : flags })
-    return typeof a === 'string' ? answer(target, true, a) : answer(target, true, a?.message ?? '', a?.attachments ?? [])
+    return typeof a === 'string' ? answer(target, true, a) : answer(target, a?.ok !== false, a?.message ?? '', a?.attachments ?? [])
   } catch (err) {
     // catch: what the handler threw, or its module failing to load: not ok, its message the answer's
     return answer(target, false, err?.message ?? String(err))
@@ -286,146 +269,17 @@ function parsed (argv) {
   return out
 }
 
-// brittle's summary: '# tests = a/b pass', '# asserts = c/d pass'. A
-// failed test: '# <name>' heading it, its failed asserts indented below
-// ('    not ok n - message', its YAML block after: actual, expected),
-// then 'not ok n - name' at the top level. Each failure a record, so its
-// reader acts on it exactly: { test, asserts: [{ message, actual,
-// expected }], died? }; died: the test ended with no result line (a
-// throw, a timeout), its failed asserts kept. A value on its key's line
-// or on the more indented lines after it (an array, an object, a text
-// block), joined, cut to 200 characters.
-export function summary (tap) {
-  const count = re => { const m = tap.match(re); return m ? { passed: Number(m[1]), total: Number(m[2]) } : null }
-  const lines = tap.split('\n')
-  const failures = []
-  let test = null
-  let failed = []
-  const close = died => { if (failed.length || died === false) failures.push({ test: test ?? '(a test not named)', asserts: failed, ...(died ? { died: true } : {}) }); failed = [] }
-  const stop = j => j >= lines.length || /^\s*(?:not )?ok \d+/.test(lines[j]) || /^\s*\.\.\.\s*$/.test(lines[j]) || /^# /.test(lines[j])
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]
-    const a = l.match(/^(\s+)not ok \d+ - (.*?)(?: # (?:time = .*|todo.*|skip.*))?$/i)
-    if (a) {
-      const assert = { message: a[2], actual: null, expected: null }
-      const indent = a[1].length + 2
-      for (let j = i + 1; !stop(j); j++) {
-        const m = lines[j].match(/^(\s+)(actual|expected):(?: (.*))?$/)
-        if (!m || m[1].length !== indent) continue
-        const inline = (m[3] ?? '').trim()
-        const more = []
-        for (let k = j + 1; !stop(k) && lines[k].match(/^\s*/)[0].length > indent; k++) more.push(lines[k].trim())
-        assert[m[2]] = [inline === '|' || inline === '>' || inline === '|-' ? '' : inline, ...more].filter(Boolean).join(' ').slice(0, 200)
-      }
-      failed.push(assert)
-      continue
-    }
-    const h = l.match(/^# (.*)$/)
-    if (h && !/^# (?:tests|asserts|pass|fail|time|ok|not ok)\b/.test(l)) { close(true); test = h[1]; continue }
-    if (/^ok \d+/.test(l)) { failed = []; test = null; continue }
-    if (/^not ok \d+/.test(l)) {
-      test = l.replace(/^not ok \d+ - /, '').replace(/ # time = .*$/, '')
-      close(false)
-      test = null
-    }
-  }
-  close(true)
-  return { tests: count(/^# tests = (\d+)\/(\d+)/m), asserts: count(/^# asserts = (\d+)\/(\d+)/m), failures }
-}
-// A failure said in a line: its test, then each failed assert with its
-// values; died said.
-export const failureLine = f => typeof f === 'string' ? f : [f.test, ...(f.died ? ['(ended with no result: a throw or a timeout)'] : []), ...f.asserts.map(a => `${a.message}${a.actual !== null || a.expected !== null ? ` (actual ${a.actual ?? '-'}, expected ${a.expected ?? '-'})` : ''}`)].join(' | ')
-
-// The units, each its own process (bare <program> <unit>), in order: the
-// result { target, ok, units: [{ unit, ok, tests, asserts, failures }] }.
-// A floating instance: from a bundle, the package expanded into a temporary
-// folder (its files; each native addon put back where require.addon looks,
-// from the addons beside the bundle; the links to the modules by name), its
-// main.js the program the units run with; removed after. From the
-// package's folder: none needed.
-export async function instantiate () {
-  if (!bundle) return { program: self, remove: () => {} }
-  const fs = await import('./modules/node_modules/bare-fs/index.js')
-  const { default: Bundle } = await import('./modules/node_modules/bare-bundle/index.js')
-  const path = await import('./modules/node_modules/bare-path/index.js')
-  const file = new URL(bundle).pathname
-  const b = Bundle.from(fs.readFileSync(file))
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'package-'))
-  for (const key of Object.keys(b.files)) {
-    fs.mkdirSync(path.dirname(path.join(dir, key)), { recursive: true })
-    fs.writeFileSync(path.join(dir, key), b.read(key))
-  }
-  const platform = `${os.platform()}-${os.arch()}`
-  // an addon resolved for several platforms: a condition each (its os, its
-  // arch), this one chosen, as Bare chooses when it runs the bundle
-  const pick = v => {
-    if (typeof v === 'string' || !v) return v || null
-    for (const [k, w] of Object.entries(v)) if (k === os.platform() || k === os.arch() || k === 'default') { const r = pick(w); if (r) return r }
-    return null
-  }
-  for (const [from, map] of Object.entries(b.resolutions)) {
-    for (const to of Object.values(map)) {
-      const addon = pick(to?.addon)
-      if (!addon || !from.startsWith('/modules/node_modules/')) continue
-      const parts = from.slice('/modules/node_modules/'.length).split('/')
-      const pkg = parts[0].startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
-      const name = JSON.parse(b.read(`/modules/node_modules/${pkg}/package.json`)).name.replace('/', '+')
-      const target = path.join(dir, 'modules', 'node_modules', pkg, 'prebuilds', platform, `${name}.bare`)
-      fs.mkdirSync(path.dirname(target), { recursive: true })
-      fs.copyFileSync(path.join(path.dirname(file), addon.replace(/^\/\.\.\//, '')), target)
-    }
-  }
-  const mods = path.join(dir, 'modules')
-  for (const org of fs.readdirSync(mods).filter(n => n !== 'node_modules')) {
-    if (!fs.statSync(path.join(mods, org)).isDirectory()) continue
-    for (const mod of fs.readdirSync(path.join(mods, org))) {
-      const pj = path.join(mods, org, mod, 'package.json')
-      if (!fs.existsSync(pj)) continue
-      const link = path.join(mods, 'node_modules', JSON.parse(fs.readFileSync(pj, 'utf8')).name)
-      if (!fs.existsSync(link)) { fs.mkdirSync(path.dirname(link), { recursive: true }); fs.symlinkSync(path.relative(path.dirname(link), path.join(mods, org, mod)), link) }
-    }
-  }
-  return { program: path.join(dir, 'main.js'), remove: () => fs.rmSync(dir, { recursive: true, force: true }) }
-}
-
-// env: added to each unit's environment (runtime run: MREPO, the mrepo's
-// directory, and PACKAGE, for the in-situ tests). name: a unit's name as
-// its heading says it (the form called); each unit started by its / form.
-export async function runUnits (target, units, { program = null, print = null, env = null, name = u => u } = {}) {
-  const instance = program ? { program, remove: () => {} } : await instantiate()
-  try { return await runEach(target, units, instance.program, print, env, name) } finally { instance.remove() }
-}
-
-async function runEach (target, units, program, print, extra, name) {
-  const env = extra ? { ...Object.fromEntries(os.getEnvKeys().map(k => [k, os.getEnv(k)])), ...extra } : undefined
-  const results = []
-  for (const u of units) {
-    if (print) print(`# ${name(u)}`)
-    results.push(await new Promise(resolve => {
-      const child = spawn(os.execPath(), [program, u], { stdio: ['ignore', 'pipe', 'pipe'], ...(env ? { env } : {}) })
-      let out = ''
-      child.stdout.on('data', d => { out += d; if (print) for (const l of d.toString().split('\n')) if (l) print(l) })
-      child.stderr.on('data', d => { out += d })
-      // a unit that reports no summary ran no test: not a pass (one that has
-      // nothing to test says so: a dummy, reported as 0 of 0)
-      child.on('exit', code => { const s = summary(out); if (!s.tests) s.failures.push({ test: 'no test ran: no summary reported', asserts: [] }); resolve({ unit: u, ok: code === 0 && !s.failures.length, ...s }) })
-    }))
-  }
-  return { target, ok: results.every(r => r.ok), units: results }
-}
-
 // The package unpacked into a folder, its deploy.js's deploy({ dir, from,
 // bare, print, printError }) called: dir the folder, made absolute; from
 // this bundle, else the package's folder (a path, no trailing /); bare the
 // Bare running; print and printError a line each. -> { code, dir }, code
 // its answer; what it throws thrown on.
-async function deployWith (folder, print, printError) {
-  const path = await import('./modules/node_modules/bare-path/index.js')
-  const m = await ENTRIES['/deploy']()
+async function deployWith (p, folder, print, printError) {
+  const m = await p.entries['/deploy']()
   if (typeof m.deploy !== 'function') throw new Error('deploy.js has no deploy export: this package cannot unpack itself')
   const at = fileURLToPath(bundle ?? import.meta.url)
-  const from = bundle ? at : path.dirname(at)
-  const dir = path.resolve(os.cwd(), folder)
+  const from = bundle ? at : dirname(at)
+  const dir = resolve(os.cwd(), folder)
   return { code: await m.deploy({ dir, from, bare: os.execPath(), print, printError }), dir }
 }
 
@@ -435,16 +289,18 @@ async function deployWith (folder, print, printError) {
 // exit code: 0 deployed, anything else 1; what it throws, its message the
 // last line on standard error, exit 1. Reserved: without deploy.js,
 // refused, never handed to /run.
-async function deployInto (folder) {
-  // console: the program's own answer, a refusal or a failure on standard error
-  if (!ENTRIES['/deploy']) { console.error('no deploy entry: this package cannot unpack itself'); Bare.exitCode = 1; return }
+async function deployInto (p, folder) {
+  // console: the program's own answer, a refusal on standard error
+  if (!p.entries['/deploy']) { console.error('no deploy entry: this package cannot unpack itself'); Bare.exitCode = 1; return }
+  // console: the program's own answer, its usage on standard error
   if (!folder) { console.error('usage: /deploy <folder>'); Bare.exitCode = 1; return }
   try {
     // console: the package's own lines, a line of standard output, of standard error
-    const { code } = await deployWith(folder, line => console.log(line), line => console.error(line))
+    const { code } = await deployWith(p, folder, line => console.log(line), line => console.error(line))
     Bare.exitCode = code === 0 ? 0 : 1
   } catch (err) {
     // catch: what the package's deploy threw, or its entry failing to load: said last, exit 1
+    // console: what the package's deploy threw, last on standard error
     console.error(err?.message ?? String(err))
     Bare.exitCode = 1
   }
@@ -453,24 +309,28 @@ async function deployInto (folder) {
 // Started as the program: this bundle, or this main.js, is what Bare was started with.
 const started = Bare.argv[1] ? new URL(Bare.argv[1], `file://${os.cwd()}/`).href : null
 if (started && (started === (bundle ?? import.meta.url))) {
+  const p = await packageOf()
   const target = Bare.argv[2]
   const dryRun = Bare.argv.includes('--dry-run')
-  if (isSlash(target) && UNITS[target]) await UNITS[target]() // a unit: its tests here, brittle's report, its exit code
-  else if (target === 'bundle/run' && MAPPING[target]) {
+  const t = testForm(p, target)
+  if (t?.unit) await unitIn(p, t.unit) // a unit: its tests here, brittle's report, its exit code
+  else if (target === 'bundle/run' && p.mapping[target]) {
     // the program: run.js sees no target, every other argument as given
     Bare.argv.splice(2, 1)
-    await ENTRIES['/run']()
-  } else if (isEntry(target)) {
-    const r = await answerFor(target, parsed(Bare.argv.slice(3)))
+    await p.entries['/run']()
+  } else if (isEntry(p, target)) {
+    const r = await answerFor(p, target, parsed(Bare.argv.slice(3)))
     // console: the answer, one line on standard output, last
     console.log(JSON.stringify(r))
     Bare.exitCode = r.refused ? 2 : r.ok ? 0 : 1
-  } else if (target === '/deploy' && !(dryRun && ENTRIES['/deploy'])) await deployInto(Bare.argv[3])
-  else if (isSlash(target) && (target === '/' || expand(target) || ENTRIES[target] && target !== '/run')) {
-    const r = await run(target, { dryRun, print: line => console.log(line) })
-    if (dryRun || target === '/protocol') console.log(JSON.stringify(dryRun ? r : Object.keys(r)))
+  } else if (target === '/deploy' && !(dryRun && p.entries['/deploy'])) await deployInto(p, Bare.argv[3])
+  else if (isSlash(target) && (target === '/' || t || (p.entries[target] && target !== '/run'))) {
+    const r = await run(target, { dryRun })
+    // console: a dry run's entries, a protocol's actions
+    if (!t && (dryRun || target === '/protocol')) console.log(JSON.stringify(dryRun ? r : Object.keys(r)))
+    // console: the answer last
     else { console.log(JSON.stringify(r)); Bare.exitCode = r.ok ? 0 : 1 }
-  } else if (ENTRIES['/run']) {
+  } else if (p.entries['/run']) {
     // the fallback, as before the handler mapping: anything else, none among it (an
     // unknown / form, a folder's absolute path among it), /run, every argument run.js's;
     // /run itself taken off, as bundle/run (run.js sees no target)

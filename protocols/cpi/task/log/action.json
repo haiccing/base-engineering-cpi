@@ -1,0 +1,7 @@
+{
+  "handler": "pear-full-square/base-engineering-cpi-task/log",
+  "build": true,
+  "runtime": false,
+  "input": "entry",
+  "output": "message"
+}

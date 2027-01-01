@@ -17,7 +17,10 @@
 //                          owner: { owners: { <folder>: <name> }, refused:
 //                          [<folder>] }, refused the folders none owns
 //   filesOf(dir)           a repository copy's files, { <path>: bytes },
-//                          .git and node_modules aside
+//                          .git and node_modules aside; the bytes' exec
+//                          whether the file has the exec bit, for changes
+//                          and writeChanges; a bundle's files hold none
+//                          (a release keeps no bit)
 //   inBase(path, owns)     whether a file is in the base folders: in a
 //                          folder, not modules/, under no folder the package
 //                          declares owned
@@ -26,14 +29,25 @@
 //                          removed, changed }, each [<path>] sorted; a
 //                          folder from does not carry left as it is in to,
 //                          not compared, unless from is whole (a base's
-//                          whole repository): then every base folder of to
+//                          whole repository): then every base folder of to;
+//                          a page's ## See also not compared; a file
+//                          whose exec bit alone differs changed, the bit
+//                          not compared with a bundle's file
 //   hidden(from, to, owns) the folders the package declares owned that to
-//                          has, where the two differ: [<folder>] sorted
+//                          has, where the two differ, a page's ## See also
+//                          not compared, the exec bit as changes has it:
+//                          [<folder>] sorted
 //   writeChanges(dir, from, d)  those changes written into a folder: each
 //                          file added or changed as from holds it, each
-//                          removed deleted
-import { readFileSync, writeFileSync, readdirSync, lstatSync, existsSync, mkdirSync, rmSync } from 'bare-fs'
+//                          removed deleted, a folder it empties with it,
+//                          each above left empty too, dir itself kept; a
+//                          page with the ## See also it has there, none
+//                          where it is new; its exec bit from's, or from a
+//                          bundle's file, as it is there
+import { readFileSync, writeFileSync, readdirSync, lstatSync, existsSync, mkdirSync, rmSync, rmdirSync, chmodSync } from 'bare-fs'
 import { join, dirname } from 'bare-path'
+import { readSeeAlso, withSeeAlso, withoutSeeAlso } from '../internal/see-also/index.js'
+import { isPage } from '../internal/page/index.js'
 
 // A declaration's folders, without their trailing /.
 const declared = owns => (owns ?? []).map(f => f.replace(/\/+$/, ''))
@@ -95,7 +109,7 @@ export function filesOf (dir, at = '') {
     if (aside(n)) continue
     const st = lstatSync(join(dir, p))
     if (st.isDirectory()) Object.assign(out, filesOf(dir, p))
-    else if (st.isFile()) out[p] = readFileSync(join(dir, p))
+    else if (st.isFile()) out[p] = Object.assign(readFileSync(join(dir, p)), { exec: (st.mode & 0o111) !== 0 })
   }
   return out
 }
@@ -111,6 +125,11 @@ const carries = (paths, path) => {
   return paths.some(p => under(p, folder))
 }
 
+// Whether a file is the same in two trees, its exec bit where both hold
+// one, a page's ## See also set aside.
+const sameBit = (a, b) => a.exec === undefined || b.exec === undefined || a.exec === b.exec
+const same = (path, a, b) => sameBit(a, b) && (a.equals(b) || (isPage(path) && withoutSeeAlso(a.toString()) === withoutSeeAlso(b.toString())))
+
 export function changes (from, to, owns, whole = false) {
   const source = Object.keys(from).filter(p => inBase(p, owns))
   const target = Object.keys(to).filter(p => inBase(p, owns) && (whole || carries(source, p)))
@@ -119,7 +138,7 @@ export function changes (from, to, owns, whole = false) {
   return {
     added: source.filter(p => !there.has(p)).sort(),
     removed: target.filter(p => !here.has(p)).sort(),
-    changed: source.filter(p => there.has(p) && !from[p].equals(to[p])).sort()
+    changed: source.filter(p => there.has(p) && !same(p, from[p], to[p])).sort()
   }
 }
 
@@ -129,14 +148,30 @@ export function hidden (from, to, owns) {
     const theirs = below(to, f)
     if (!theirs.length) return false
     const ours = below(from, f)
-    return ours.length !== theirs.length || ours.some((p, i) => p !== theirs[i] || !from[p].equals(to[p]))
+    return ours.length !== theirs.length || ours.some((p, i) => p !== theirs[i] || !same(p, from[p], to[p]))
   }).sort()
+}
+
+// A page as a tree holds it, with the ## See also of the file it goes over.
+function withOwn (file, text) {
+  return withSeeAlso(text, existsSync(file) ? readSeeAlso(readFileSync(file, 'utf8')) : [])
+}
+
+// A file deleted from a folder, the named folders it leaves empty with it.
+function removeFile (dir, path) {
+  rmSync(join(dir, path))
+  for (const f of upward(path).slice(1)) {
+    if (readdirSync(join(dir, f)).length) return
+    rmdirSync(join(dir, f))
+  }
 }
 
 export function writeChanges (dir, from, d) {
   for (const p of [...d.added, ...d.changed]) {
-    mkdirSync(dirname(join(dir, p)), { recursive: true })
-    writeFileSync(join(dir, p), from[p])
+    const file = join(dir, p)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, isPage(p) ? withOwn(file, from[p].toString()) : from[p])
+    if (from[p].exec !== undefined) chmodSync(file, from[p].exec ? 0o755 : 0o644)
   }
-  for (const p of d.removed) rmSync(join(dir, p))
+  for (const p of d.removed) removeFile(dir, p)
 }

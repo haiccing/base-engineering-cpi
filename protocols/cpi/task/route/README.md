@@ -9,7 +9,7 @@ Prints the lines of a route to add directly after a task's position.
 ## Input
 
 - **lines**: the lines to print as given, the route's own when none are given.
-- **evaluate**: prints instead the evaluation line for a failure at the position.
+- **evaluate**: prints instead the evaluation line for a failure at the position, autonomous, for a task leader who wants one.
 - **route**: the route to print, the position's line's own route by default, the failed line's after an evaluation.
 - **item**: the number of the plan's item an `item` route drafts, the plan's last item by default.
 - **label**: the label of the line drafted for that item, the item's title by default.

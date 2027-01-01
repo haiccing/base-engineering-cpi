@@ -4,5 +4,5 @@ The tests of `lib/packages.js`.
 
 ## Tests
 
-- **orgsOf**: the folders holding packages; listOf, isActive.
-- **packagesHere, platformsOf, listedPackages**: a root's packages, their platforms and the listed ones.
+- **listOf, isActive**: a package's list, and whether it is active.
+- **platformsOf, listedPackages**: a root's platforms and its listed packages.

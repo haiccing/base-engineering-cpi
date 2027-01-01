@@ -9,17 +9,6 @@ The module's handlers, one per action of `cpi/task`.
 - [check](check/)
 - [measure](measure/)
 - [log](log/)
-- [open](open/)
-- [commit](commit/)
-- [close](close/)
-- [setup](setup/)
-- [update](update/)
-- [rebase](rebase/)
-- [test](test/)
-- [push](push/)
-- [push-request](push-request/)
-- [integrate](integrate/)
-- [publish](publish/)
 
 ## Handlers
 

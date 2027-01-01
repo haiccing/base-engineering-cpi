@@ -4,8 +4,8 @@ The base context of continuous platform improvement: a task's work and the plann
 
 ## Links
 
-- [task](task/): a task's actions on its layer, from opening it to its release.
-- [plan](plan/): the planning list's actions on CPI's `main`, between tasks.
+- [task](task/): A task's actions on its layer, a branch `task/<label>`.
+- [plan](plan/): The planning list's actions on CPI's `main`, between tasks.
 
 ## Concepts
 

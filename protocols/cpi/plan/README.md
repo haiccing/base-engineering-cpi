@@ -4,15 +4,15 @@ The planning list's actions on CPI's `main`, between tasks.
 
 ## Links
 
-- [next](next/): says each task in progress and its next line, or the backlog's first line.
-- [add](add/): writes a line into the backlog.
-- [take](take/): moves a task's backlog line and the lines it pulls in to `wip/`.
-- [pull](pull/): moves a backlog line beneath a task in progress.
-- [close](close/): removes a task's block from `wip/`.
-- [sources](sources/): brings `sources/` to the sources list.
-- [sources-list](sources-list/): rebuilds the sources list from CPI's organisations.
-- [sources-prune](sources-prune/): keeps haicc's list of source folders to the folders there.
-- [platform-state](platform-state/): writes the Platform State Report.
+- [next](next/): Says each task in progress and its next line, or the backlog's first line when none is in progress.
+- [add](add/): Writes a line into CPI's backlog, at its top or before a backlog line.
+- [take](take/): Takes a task up before it starts, moving its backlog line and the lines it pulls in to `wip/`.
+- [pull](pull/): Pulls a backlog line into a task in progress, moving it beneath the task in `wip/`.
+- [close](close/): Closes a task after it ends, removing its block from `wip/` with every line beneath it.
+- [sources](sources/): Brings CPI's `sources/` to its sources list: the clones, the root over them and the release.
+- [sources-list](sources-list/): Rebuilds the sources list from `gh`: the repositories of CPI's organisations.
+- [sources-prune](sources-prune/): Keeps haicc's list of source folders to the folders that are there, after a task.
+- [platform-state](platform-state/): Writes the Platform State Report: the state of every package and module in CPI's `sources/`.
 
 ## Concepts
 

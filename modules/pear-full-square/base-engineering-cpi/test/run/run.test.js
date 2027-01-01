@@ -4,17 +4,17 @@
 // byte; a command's env given; stderr piped, inherited or ignored; a
 // failing command's status and stderr returned by read; run's output
 // trimmed, a failure thrown, its command and stderr said; read's folder
-// removed each time; inLayer on a stand-in layer; an action's own commit,
+// removed each time; an action's own commit,
 // the files given alone, pushed, again what a failed commit left and the
 // push alone, a refused push
-// stopped, nothing forced, on a stand-in repository with a bare origin; a
-// layer's commit, every change committed, nothing new nothing. In a
-// scratch folder, removed after.
+// stopped, nothing forced, on a stand-in repository with a bare origin. In
+// a scratch folder, removed after.
 import test, { hook } from 'brittle'
+import os from 'bare-os'
 import process from 'bare-process'
 import { writeFileSync, rmSync, readdirSync } from 'bare-fs'
 import { join } from 'bare-path'
-import { read, run, inLayer, commitFiles, unpushed, pushTo, pushAgain, commitLeft, commitAll } from '../../index.js'
+import { read, run, commitFiles, unpushed, pushTo, pushAgain, commitLeft } from '../../index.js'
 import { put, scratch, git, repository } from '../stand-in.js'
 
 const root = scratch('cpi-run-test-')
@@ -51,19 +51,8 @@ test('run: trimmed; a failure thrown, its command and stderr said; each folder r
     t.exception(() => run('sh', ['-c', 'printf broken >&2; exit 4']), /^Error: sh -c printf broken >&2; exit 4: broken$/)
     t.alike(readdirSync(root).filter(f => f.startsWith('cpi-run-')), [], 'read\'s folders removed')
   } finally {
-    if (was === undefined) delete process.env.TMPDIR
-    else process.env.TMPDIR = was
+    was === undefined ? os.unsetEnv('TMPDIR') : os.setEnv('TMPDIR', was)
   }
-})
-
-test('inLayer: a task layer\'s root passes; another branch, or no steps.md, thrown', (t) => {
-  const layer = join(root, 'layer')
-  git(root, 'init', '-q', '-b', 'task/x', layer)
-  t.exception(() => inLayer(layer), /layer: not a task layer's root/, 'no steps.md')
-  put(layer, 'steps.md', '# Steps\n')
-  t.execution(() => inLayer(layer), 'task/x, its steps.md')
-  git(layer, 'checkout', '-q', '-b', 'main')
-  t.exception(() => inLayer(layer), /not a task layer's root/, 'on main')
 })
 
 // A stand-in repository with a bare origin, commits made by the library
@@ -120,23 +109,6 @@ test('commitLeft: the files given that differ from HEAD committed, the message g
   t.is(commit, git(dir, 'rev-parse', '--short', 'HEAD'))
   t.alike(git(dir, 'show', '--name-only', '--format=%s', 'HEAD').split('\n').filter(Boolean), ['the message given', 'a.md'])
   t.is(git(dir, 'status', '--porcelain'), 'M b.md')
-})
-
-test('commitAll: every change committed, new, changed and deleted files, the message given; what is ignored left out; nothing new, null', (t) => {
-  const dir = repo('all')
-  t.is(commitAll(dir, 'm'), null, 'nothing new, nothing committed')
-  const before = git(dir, 'rev-parse', 'HEAD')
-  put(dir, 'a.md', 'a, changed\n')
-  rmSync(join(dir, 'b.md'))
-  put(dir, 'new/c.md', 'c, new\n')
-  put(dir, '.gitignore', 'ignored/\n')
-  put(dir, 'ignored/d.md', 'ignored\n')
-  const commit = commitAll(dir, 'Step plan: the message given')
-  t.is(commit, git(dir, 'rev-parse', '--short', 'HEAD'), 'its short hash')
-  t.is(git(dir, 'rev-parse', 'HEAD~1'), before, 'one commit')
-  t.alike(git(dir, 'show', '--name-status', '--format=%s', 'HEAD').split('\n').filter(Boolean), ['Step plan: the message given', 'A\t.gitignore', 'M\ta.md', 'D\tb.md', 'A\tnew/c.md'])
-  t.is(git(dir, 'status', '--porcelain'), '', 'nothing left but what is ignored')
-  t.is(commitAll(dir, 'm'), null, 'again, nothing new')
 })
 
 hook('removed after', () => rmSync(root, { recursive: true, force: true }))

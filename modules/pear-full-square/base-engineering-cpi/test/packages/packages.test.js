@@ -1,16 +1,12 @@
-// lib/packages.js on a stand-in root, a scratch folder: its folders holding
-// packages (an entry carrying signoff, docs or template), not those holding
-// none (modules, third-party code, an empty folder), nor node_modules/ nor
-// a file; a package's list, none without one; whether a folder is active;
-// the active packages, each folder's sorted, a dormant one and a module
-// left out, a keep given; the platforms, a sources folder's haicc pins', in
+// lib/packages.js on a stand-in root, a scratch folder: a package's list,
+// none without one; whether a folder is active; the platforms, a sources folder's haicc pins', in
 // their order; the listed packages (any status, sorted; a module,
 // third-party code, one not cloned, one not listed left out). Removed
 // after.
 import test, { hook } from 'brittle'
 import { rmSync, mkdirSync } from 'bare-fs'
 import { join } from 'bare-path'
-import { orgsOf, listOf, isActive, packagesHere, platformsOf, listedPackages } from '../../index.js'
+import { listOf, isActive, platformsOf, listedPackages } from '../../index.js'
 import { put, scratch } from '../stand-in.js'
 
 const root = scratch('cpi-packages-test-')
@@ -32,18 +28,14 @@ const files = {
 for (const [f, v] of Object.entries(files)) put(root, f, typeof v === 'string' ? v : JSON.stringify(v))
 mkdirSync(join(root, 'other'))
 
-test('orgsOf: the folders holding packages; listOf, isActive', (t) => {
-  t.alike(orgsOf(root), ['docs-org', 'pkg-org', 'tpl-org'], 'not modules, third-party code, an empty folder, node_modules/, a file')
+test('listOf, isActive: a package\'s list, and whether it is active', (t) => {
   t.alike(listOf(root, 'pkg-org/base-a'), ['pkg-org/base-b', 'pkg-org/base-a'], 'a list')
   t.alike(listOf(root, 'pkg-org/base-c'), [], 'a list without packages')
   t.alike(listOf(root, 'pkg-org/base-b'), [], 'no list')
   t.alike([isActive(join(root, 'pkg-org/base-a')), isActive(join(root, 'pkg-org/base-c')), isActive(join(root, 'tpl-org/tpl-x')), isActive(join(root, 'other'))], [true, false, false, false], 'active')
 })
 
-test('packagesHere, platformsOf, listedPackages', (t) => {
-  t.alike(packagesHere(root), ['docs-org/docs-a', 'pkg-org/base-a', 'pkg-org/base-b'], 'the active packages')
-  t.alike(packagesHere(root, o => o === 'pkg-org'), ['pkg-org/base-a', 'pkg-org/base-b'], 'a folder\'s')
-  t.alike(packagesHere(root, (o, p, pj) => pj.docs === true), ['docs-org/docs-a'], 'by their package.json')
+test('platformsOf, listedPackages: a root\'s platforms and its listed packages', (t) => {
   t.alike(platformsOf(join(root, 'sources')), ['linux-x64', 'darwin-arm64'], 'the pins\', in their order')
   t.alike(listedPackages(root, ['tpl-org/tpl-x', 'pkg-org/base-c', 'mod-org/base-m', 'tp-org/avsc', 'pkg-org/base-gone', 'pkg-org/base-a']), ['pkg-org/base-a', 'pkg-org/base-c', 'tpl-org/tpl-x'], 'any status, sorted; a module, third-party code, one not cloned, one not listed left out')
 })

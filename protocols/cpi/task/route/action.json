@@ -1,0 +1,7 @@
+{
+  "handler": "pear-full-square/base-engineering-cpi-task/route",
+  "build": true,
+  "runtime": false,
+  "input": "route",
+  "output": "message"
+}

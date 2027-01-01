@@ -1,13 +1,15 @@
 // The protocol cpi/task's handlers, through each with a stand-in exec, on
 // stand-in layers, lines of a task's copy of the template
 // (base-engineering-cpi's test/stand-in.js): cpi/task/next (the next line by
-// its label, a failure's evaluation, a halt, an evaluation next, the commands
-// it names cpi/task's), cpi/task/route (an evaluation, a route printed),
+// its label, a failure, its note and its done to follow, a halt, an
+// evaluation next, the commands it names cpi/task's), cpi/task/route (an evaluation, a route printed),
 // cpi/task/check (well formed, a malformed line, the report), cpi/task/measure
-// (a layer measured; every entry placed, one whose label is no line counted
+// (a layer measured, its runs from headline.jsonl and detail.jsonl, a wait
+// apart; every entry placed, one whose label is no line counted
 // for the step under way), cpi/task/log (an entry appended, its flags,
 // refused at its boundary or by append's shape check, with on any entry, no
-// --signed-off); cpi/task/next from every entry placed, a late one above, a
+// --signed-off; a note and a waiting, the next line unchanged; open's by the
+// task creator); cpi/task/next from every entry placed, a late one above, a
 // fix's done awaiting its sign-off, a route's lines reached down first; each
 // but log reading only, nothing written; not a layer, thrown alike; log
 // --dry-run, the entry checked, nothing appended. Removed after.
@@ -19,7 +21,7 @@ import { layer, put, ev, point, commit, scratch, standInExec, COPY } from 'base-
 
 const line = label => COPY.find(l => l.includes(`] ${label}: `))
 const LINES = [line('plan'), COPY[2], line('module'), COPY[9], line('push')]
-const EVAL = label => `- [C cloud] evaluate ${label}: ${label}'s failure; resume, route or halt (the task leader with the collaborator)`
+const EVAL = label => `- [A cloud] evaluate ${label}: ${label}'s failure; resume, route or halt (the task leader)`
 const failedLog = () => [ev('done', 'plan'), point(), ev('done', 'module', 'implementer'), ev('failed', 'module', 'task-leader', 'its tests failed')]
 const outcome = (o, note = `evaluated: ${o}`) => ({ ...ev('done', 'evaluate module', 'task-leader', note), outcome: o })
 
@@ -44,10 +46,12 @@ test('cpi/task/next: the next line not yet logged, by its label, its action said
   t.is((await run(next, stand(LINES, [ev('done', 'plan'), point(), ev('done', 'module', 'implementer')]), 'next')).a.message, 'Awaiting: module, done, its sign-off awaited (the reviewer).', 'a sign-off awaited')
 })
 
-test('cpi/task/next: a failure, its evaluation to add; a halt; the command cpi/task/route --evaluate', async (t) => {
+test('cpi/task/next: a failure, its note and its done to follow, no evaluation asked; its done logged, the next line; a halt', async (t) => {
   let r = await run(next, stand(LINES, failedLog()), 'next')
-  t.is(r.a.message, 'Evaluate the failure of module (its tests failed): its evaluation to add, cpi/task/route --evaluate; then resume, route or halt, the task leader with the collaborator.')
-  t.alike(r.a.attachments[0].value, { evaluate: 'module', command: 'cpi/task/route --evaluate', last: { event: 'failed', step: 'module', note: 'its tests failed' } })
+  t.is(r.a.message, 'module failed: its tests failed; its done to follow once it is resolved.')
+  t.alike(r.a.attachments[0].value, { failed: 'module', note: 'its tests failed', last: { event: 'failed', step: 'module', note: 'its tests failed' } })
+  r = await run(next, stand(LINES, [ev('done', 'plan'), ev('failed', 'commit', 'task-leader', 'the push refused'), ev('done', 'commit')]), 'next')
+  t.is(r.a.attachments[0].value.step, 'module', 'failed, then done: the next line')
   r = await run(next, stand([...LINES.slice(0, 3), EVAL('module'), ...LINES.slice(3)], [...failedLog(), outcome('halt', 'halted')]), 'next')
   t.is(r.a.message, 'Halted at module: nothing to run; the halt lifted by a new evaluation added after it, cpi/task/route --evaluate, its outcome then resume, route or halt.')
   t.is(r.a.attachments[0].value.command, 'cpi/task/route --evaluate')
@@ -55,7 +59,7 @@ test('cpi/task/next: a failure, its evaluation to add; a halt; the command cpi/t
 
 test('cpi/task/next: an evaluation next, its outcome to log, the route\'s command cpi/task/route', async (t) => {
   const { a } = await run(next, stand([...LINES.slice(0, 3), EVAL('module'), ...LINES.slice(3)], failedLog()), 'next')
-  t.is(a.message, 'Next: evaluate module [C cloud]: module\'s failure; resume, route or halt; its action the task leader with the collaborator. Its entry done with its outcome, resume, route, halt; on route, the route\'s lines added after it first (cpi/task/route), then its done logged.')
+  t.is(a.message, 'Next: evaluate module [A cloud]: module\'s failure; resume, route or halt; its action the task leader. Its entry done with its outcome, resume, route, halt; on route, the route\'s lines added after it first (cpi/task/route), then its done logged.')
   t.alike(a.message.match(/cpi\/[a-z/-]+/g), ['cpi/task/route'], 'the route\'s command cpi/task/route, no other')
 })
 
@@ -67,7 +71,7 @@ test('cpi/task/next: not a task\'s layer, CPI\'s main or neither, thrown', async
   await t.exception(next(standInExec(), { flags: { at: join(main, 'nowhere') } }), /not a task's layer, no steps\.md/)
 })
 
-test('cpi/task/route: a failure\'s evaluation printed; the route the failed line carries, after it; nothing written', async (t) => {
+test('cpi/task/route: a failure\'s evaluation printed, A; the route the failed line carries, after it; nothing written', async (t) => {
   const failed = [ev('done', 'plan'), ev('done', 'plan-review'), ev('failed', 'plan-review', 'task-leader', 'back to plan')]
   const lines = [line('plan'), line('plan-review'), commit()]
   let r = await run(route, stand(lines, failed), 'route', [], { evaluate: true })
@@ -87,17 +91,21 @@ test('cpi/task/check: well formed, its lines and its log\'s entries; a malformed
   await t.exception(check(standInExec(), { flags: { at: stand([COPY[0], '- 4. plan: no brackets (the task leader)']) } }), /Not well formed: steps\.md, 1 problem\.\nline 2: not a step line/)
 })
 
-test('cpi/task/measure: a layer measured, per step, nothing written; not a layer thrown', async (t) => {
+test('cpi/task/measure: a layer measured, per step, its runs from the tool log, a wait apart, nothing written; not a layer thrown', async (t) => {
   const T = m => new Date(Date.parse('2026-12-10T10:00:00.000Z') + m * 60000).toISOString()
   const events = [
     { time: T(0), event: 'done', step: 'plan', by: 'task-leader', note: 'plan done' },
+    { time: T(2), event: 'waiting', step: 'plan', by: 'task-leader', note: 'as it is?' },
     { time: T(5), event: 'done', step: 'commit', by: 'task-leader', note: 'committed', signedOff: false }
   ]
-  const answered = { time: T(1), task_step: null, level: 'info', event: 'cpi.task.next.answered', line: 'cpi/task/next: ok, exit 0; Next: commit.', ms: 40 }
-  const dir = stand(LINES, events, { 'log.jsonl': JSON.stringify(answered) + '\n' })
+  const headline = { action: 'cpi/task/next', event: 'answered', level: 'info', step: null, outcome: 'ok', guid: 'g-1', time: T(1) }
+  const detail = { line: 'cpi/task/next: ok, exit 0; Next: commit.', ms: 40, guid: 'g-1', time: T(1) }
+  const dir = stand(LINES, events, { 'headline.jsonl': JSON.stringify(headline) + '\n', 'detail.jsonl': JSON.stringify(detail) + '\n' })
   const r = await run(measure, dir, 'measure')
-  t.is(r.a.message, `Measured: 2 steps, 5 min logged (${T(0)} to ${T(5)}); 1 tool runs, 40 ms, 0 not ok; 0 failed entries. With no step (task_step null): 1 runs, 40 ms, 0 not ok.`)
-  t.alike(r.a.attachments[0].value.steps.map(s => s.step), ['plan', 'commit'])
+  t.is(r.a.message, `Measured: 2 steps, 2 min worked and 3 min waited (${T(0)} to ${T(5)}); 1 tool runs, 40 ms, 0 not ok; 0 failed entries. With no step (step null): 1 runs, 40 ms, 0 not ok.`)
+  t.alike(r.a.attachments[0].value.steps.map(s => [s.step, s.timeMs, s.waitMs]), [['plan', 120000, 180000], ['commit', 0, 0]])
+  const none = await run(measure, stand(LINES, events), 'measure')
+  t.ok(none.a.message.endsWith('No headline.jsonl in the layer: no tool runs recorded; each step\'s time its span only.'), none.a.message)
   t.ok(r.unchanged, 'its logs as they were')
   await t.exception(measure(standInExec(), { flags: { at: join(dir, 'nowhere') } }), /not a task's layer, no steps\.md/)
 })
@@ -166,13 +174,13 @@ test('cpi/task/next: after a failure, or after an evaluation\'s route, the route
   const lines = [line('plan'), line('plan-review'), commit()]
   const failed = [ev('done', 'plan'), ev('failed', 'plan-review', 'task-leader', 'back to plan')]
   let r = await run(next, stand(lines, failed), 'next')
-  t.is(r.a.message, 'Evaluate the failure of plan-review (back to plan): its evaluation to add, cpi/task/route --evaluate; then resume, route or halt, the task leader with the collaborator.')
+  t.is(r.a.message, 'plan-review failed: back to plan; its done to follow once it is resolved.')
   t.is(r.a.attachments[0].value.last.note, 'back to plan', 'the failure\'s own note')
   // an entry after the failure, placed above or with the step under way:
   // the failure's note still said
   const after = [ev('done', 'plan', 'task-leader', 'plan fixed, late'), { ...ev('signed-off', 'reviewer', 'task-leader', 'the reviewer\'s profile signed off'), with: 'collaborator' }]
   r = await run(next, stand(lines, [...failed, ...after]), 'next')
-  t.is(r.a.message, 'Evaluate the failure of plan-review (back to plan): its evaluation to add, cpi/task/route --evaluate; then resume, route or halt, the task leader with the collaborator.', 'an entry after the failure never replacing its note')
+  t.is(r.a.message, 'plan-review failed: back to plan; its done to follow once it is resolved.', 'an entry after the failure never replacing its note')
   const routed = [...lines.slice(0, 2), EVAL('plan-review'), line('plan'), commit(), line('plan-review')]
   const evaluated = [...failed, { ...ev('done', 'evaluate plan-review', 'task-leader', 'routed'), outcome: 'route' }]
   r = await run(next, stand(routed, evaluated), 'next')
@@ -192,7 +200,7 @@ test('cpi/task/route and cpi/task/measure: on every entry placed, one whose labe
   const m = await run(measure, stand(lines, events), 'measure')
   const steps = m.a.attachments[0].value.steps
   t.alike(steps.map(s => [s.step, s.timeMs / 60000, s.failed]), [['plan', 1, 0], ['plan-review', 3, 1]], 'the late plan entry on plan; the profile\'s sign-off, no line, plan-review\'s, the step under way')
-  t.ok(m.a.message.startsWith('Measured: 2 steps, 4 min logged'), m.a.message)
+  t.ok(m.a.message.startsWith('Measured: 2 steps, 4 min worked and 0 min waited'), m.a.message)
   t.ok(!m.a.message.includes('left out'), 'nothing left out')
 })
 
@@ -218,6 +226,20 @@ test('cpi/task/route, check and measure: not a task\'s layer, CPI\'s main or nei
   for (const [fn, name] of [[route, 'route'], [check, 'check'], [measure, 'measure']]) {
     await t.exception(fn(standInExec(), { flags: { at: main } }), /not a task's layer, no steps\.md/, `${name}: CPI's main`)
     await t.exception(fn(standInExec(), { flags: { at: join(main, 'nowhere') } }), /^Error: .*nowhere: not a task's layer, no steps\.md$/, `${name}: neither`)
+  }
+})
+
+test('cpi/task/log: a note with a line\'s label and with any word, a waiting, each appended, the next line unchanged; open\'s done, by task-creator, appended', async (t) => {
+  const dir = stand([line('open'), ...LINES], [])
+  const file = join(dir, 'steps.jsonl')
+  const logged = async (...args) => { await log(standInExec(), { args, flags: { at: dir } }); return JSON.parse(readFileSync(file, 'utf8').trim().split('\n').at(-1)) }
+  const nextStep = async () => (await run(next, dir, 'next')).a.attachments[0].value.step
+  t.is((await logged('done', 'open', 'task-creator', 'the layer opened')).by, 'task-creator')
+  t.is(await nextStep(), 'plan', 'open done')
+  for (const args of [['note', 'plan', 'task-leader', 'a line\'s label'], ['note', 'override', 'task-leader', 'any word'], ['waiting', 'plan', 'task-leader', 'which of the two']]) {
+    const e = await logged(...args)
+    t.alike([e.event, e.step, e.by, e.note], args, `${args[0]} ${args[1]}, appended`)
+    t.is(await nextStep(), 'plan', 'the next line unchanged')
   }
 })
 

@@ -8,4 +8,4 @@ The handler that implements `cpi/task/next`.
 
 ## Attachments
 
-- **next**: the line to run, `{ position, step, directive, side, label, what, action, awaiting, last }`, or `{ evaluate, command, last }`, `{ halted, command, last }`, `{ unnamed, last }`, `{ line: null, last }` at the list's end.
+- **next**: the line to run, `{ position, step, directive, side, label, what, action, awaiting, last }`, or `{ failed, note, last }`, the failed line and its note, `{ halted, command, last }`, `{ unnamed, last }`, `{ line: null, last }` at the list's end.

@@ -9,12 +9,14 @@
     "pear-full-square/base-package-builder",
     "pear-full-square/mrepo-base-info",
     "pear-full-square/pkgm-base-check",
+    "pear-full-square/base-package-builder-test",
+    "pear-full-square/base-package-builder-logging",
     "pear-full-square/base-engineering-cpi",
     "pear-full-square/base-engineering-cpi-task",
     "pear-full-square/base-engineering-cpi-plan"
   ],
   "base": "haiccing/base-package-builder",
-  "owns": ["handlers/mapping/", "protocols/cpi/", "test/specific/", "test-reports/full/"],
+  "owns": ["protocols/cpi/", "test/engineering-cpi/", "test-reports/full/", "test-reports/engineering-cpi/"],
   "principal": [
     "pear-full-square/base-engineering-cpi",
     "pear-full-square/base-engineering-cpi-task",
@@ -25,7 +27,7 @@
   },
   "status": "active",
   "pending": [
-    "Known issue: CPI's scripts and the handlers of cpi/task and cpi/plan carry the same functionality until CPI runs on the handlers alone: a fix made twice until then."
+    "Known issue: CPI's planning scripts and the handlers of cpi/plan carry the same functionality until CPI runs on the handlers alone: a fix made twice until then."
   ],
   "signoff": {
     "package": { "date": "2026-12-21", "commit": "c2ba6b91ed150bf2fe7cb47e499f7d6ab51a7bcf" },

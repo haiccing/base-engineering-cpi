@@ -1,0 +1,7 @@
+{
+  "handler": "pear-full-square/base-engineering-cpi-task/check",
+  "build": true,
+  "runtime": false,
+  "input": "folder",
+  "output": "message"
+}

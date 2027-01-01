@@ -1,8 +1,7 @@
 // The organisations of the account CPI's sources come from, each with its
 // role, read from CPI's orgs.json, at its root: the one source of the
 // organisations, orgsWith wherever the handlers mean them, their names
-// written nowhere in the code (orgsOf, the folders sources/code/ holds, a
-// fact of sources/, never the organisations).
+// written nowhere in the code.
 //   ORGS              the list's file, orgs.json, at CPI's root
 //   ROLES             the roles: packages (the packages and their
 //                     releases), modules, third-party (the third-party forks)

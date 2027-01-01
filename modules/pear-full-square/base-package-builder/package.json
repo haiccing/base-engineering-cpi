@@ -1,19 +1,21 @@
 {
   "name": "base-package-builder",
   "version": "0.1.0",
-  "description": "Module: the one-package tools, a package assembled, bundled and pre-released, its dispatcher, its test report, its structure and bases, its push requests and updates.",
+  "description": "Module: the one-package tools, a package assembled, bundled and pre-released, its dispatcher, its test report, its structure and bases, its pushes and updates.",
   "type": "module",
   "main": "index.js",
   "scripts": {
     "test": "brittle-bare test/*/*.test.js"
   },
   "license": "MIT",
+  "dependencies": {
+    "base-package-builder-test": "github:pear-full-square/base-package-builder-test"
+  },
   "devDependencies": {
     "brittle": "latest"
   },
   "status": "active",
   "pending": [
-    "Its actions are the handlers compare, diff, validate, base-diff, base-push, base-update, module-push and module-update; assemble, bundle and pre-release are not yet: they run as programs from the module's folder or as the package's run.js.",
     "A bundle's commit is the root's HEAD, not the package's own repository's."
   ]
 }

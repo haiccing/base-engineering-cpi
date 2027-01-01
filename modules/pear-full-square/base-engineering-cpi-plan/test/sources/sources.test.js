@@ -10,6 +10,7 @@
 // would clone, fetch and compose said, its attachment the run's, nothing
 // written. Removed after.
 import test, { hook } from 'brittle'
+import os from 'bare-os'
 import process from 'bare-process'
 import { readFileSync, existsSync, readdirSync, readlinkSync, mkdirSync, rmSync, writeFileSync } from 'bare-fs'
 import { join } from 'bare-path'
@@ -197,5 +198,5 @@ test('cpi/plan/sources --dry-run: what it would clone, fetch and compose said, i
 
 hook('removed after', () => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true })
-  for (const k of env) { if (kept[k] === undefined) delete process.env[k]; else process.env[k] = kept[k] }
+  for (const k of env) kept[k] === undefined ? os.unsetEnv(k) : os.setEnv(k, kept[k])
 })

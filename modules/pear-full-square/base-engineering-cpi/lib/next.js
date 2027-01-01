@@ -4,11 +4,12 @@
 //                         line null when there is none to run; value as
 //                         attached, said a sentence, the position's state:
 //                         a sign-off step done, its sign-off awaited; a
-//                         failure, no evaluation after it, its evaluation to
-//                         add (<route> --evaluate, printing it), not the next
-//                         line, its note the failure's own entry's; a
+//                         failure, no evaluation after it, the line failed,
+//                         its note the failure's own entry's, its done to
+//                         follow once resolved, not the next line; a
 //                         halt, halted, nothing to run until a new
-//                         evaluation is added after it; else the next line
+//                         evaluation is added after it (<route> --evaluate,
+//                         printing it); else the next line
 //                         and its action (an evaluation's, its outcome to
 //                         log; after an evaluation's route, the route
 //                         hint, from the evaluation's own entry), or the
@@ -42,17 +43,17 @@ export function nextIn ({ list, w }, route) {
   // the last entry, by its step, the line it names (the researcher's run
   // names plan before plan is the position)
   const last = w.last ? { event: w.last.event, step: w.last.step, ...(w.last.outcome ? { outcome: w.last.outcome } : {}), note: w.last.note } : null
-  // a failure, or a halt, the position's state and no evaluation after it
-  // yet: no line to run, its evaluation to add
+  // a failure, or a halt, the position's state and no evaluation after it:
+  // no line to run, the failure to resolve, the halt to lift
   if ((w.failed || w.halted) && !(line && isEvaluation(line))) {
+    const at = list[w.index]
     const failed = failedOf(list, w.index)
     // an evaluation naming no line above it: that problem, nothing to run
     if (!failed) {
-      const at = list[w.index]
       return { line: null, value: { unnamed: named(at), last }, said: `Nothing to evaluate: ${named(at)} names no line above it; nothing to run, the list the task leader's.` }
     }
     if (w.failed) {
-      return { line: null, value: { evaluate: named(failed), command, last }, said: `Evaluate the failure of ${named(failed)} (${ending.note}): its evaluation to add, ${command}; then resume, route or halt, the task leader with the collaborator.` }
+      return { line: null, value: { failed: named(at), note: ending.note, last }, said: `${named(at)} failed: ${ending.note}; its done to follow once it is resolved.` }
     }
     return { line: null, value: { halted: named(failed), command, last }, said: `Halted at ${named(failed)}: nothing to run; the halt lifted by a new evaluation added after it, ${command}, its outcome then resume, route or halt.` }
   }

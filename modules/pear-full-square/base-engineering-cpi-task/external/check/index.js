@@ -2,14 +2,13 @@
 // the list's lines, the log's entries, each entry's shape checked itself; a
 // line or an entry not of its format thrown, named. Then the report, the
 // list and the log walked (base-engineering-cpi's report, with the tool
-// log, log.jsonl, where it is there): each case it detects a line,
+// log's headlines, headline.jsonl, where it is there): each case it detects a line,
 // refusing nothing, writing nothing; the list's validity the task
 // leader's.
-//   toolLog(at)    the layer's tool log, its entries (parseToolLog); none
-//                  without log.jsonl; one not of its shape thrown, named
+//   toolLog(at)    the layer's tool log, its headlines (parseToolLog);
+//                  none without headline.jsonl; one not of its shape thrown, named
 //   reported(cases)  the report said: `Report: no case.`, or `Report: <n>
-//                  cases:` and a case a line, its said; cpi/task/commit's
-//                  too
+//                  cases:` and a case a line, its said
 import { readFileSync, existsSync } from 'bare-fs'
 import { join } from 'bare-path'
 import { parseLine, listLines, parseList, parseEntries, checkEvent, routeOf, report, parseToolLog, LIST, LOG, TOOL_LOG } from 'base-engineering-cpi'
@@ -37,9 +36,9 @@ function shapeOf (log, name) {
   })
 }
 
-export const toolLog = at => existsSync(join(at, TOOL_LOG)) ? parseToolLog(readFileSync(join(at, TOOL_LOG), 'utf8'), join(at, TOOL_LOG)) : []
+const toolLog = at => existsSync(join(at, TOOL_LOG)) ? parseToolLog(readFileSync(join(at, TOOL_LOG), 'utf8'), join(at, TOOL_LOG)) : []
 
-export const reported = cases => cases.length
+const reported = cases => cases.length
   ? [`Report: ${cases.length} ${cases.length === 1 ? 'case' : 'cases'}:`, ...cases.map(c => c.said)].join('\n')
   : 'Report: no case.'
 

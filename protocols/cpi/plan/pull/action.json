@@ -1,0 +1,7 @@
+{
+  "handler": "pear-full-square/base-engineering-cpi-plan/pull",
+  "build": true,
+  "runtime": false,
+  "input": "pull",
+  "output": "message"
+}

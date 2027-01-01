@@ -15,7 +15,7 @@
 // beside them: with, outcome; an old entry's signedOff, no longer written,
 // accepted on read and ignored. The format checked at each read and at
 // append (parseLog, readLog: the scripts'); cpi/task's reads not checking
-// again (parseEntries, readEntries); a failure throws, the why its message.
+// again (parseEntries); a failure throws, the why its message.
 //   LABEL, STEP  a label's form, [a-z0-9][a-z0-9-]*, a line's and a task's
 //     (wip.js's the same); a log entry's step's, a label with its pointer
 //     where it has one
@@ -42,7 +42,6 @@
 //     line as written, its shape not checked again (checked once, at
 //     append; cpi/task/check its own); [] for an empty text; a line not
 //     JSON, or the last unended, thrown
-//   readEntries(file) -> parseEntries of the file; [] when there is no file
 //   append(file, event) -> the line appended; the event checked first, one
 //     with signedOff refused (never written), time now when not given;
 //     nothing before it rewritten
@@ -57,31 +56,35 @@
 //     position not moved; then, none above either (a label that is no
 //     line, a profile's sign-off), with the step under way, its line's
 //     state not changed. A checkpoint placed by its label as any entry, on
-//     the C line it closes, neither moving the position nor changing a
-//     line's state. The researcher's run the one entry not placed. position
+//     the C line it closes, and a waiting, on the line its question is
+//     asked in, neither moving the position nor changing a line's state. A
+//     note, a free entry, always with the step under way, whatever its
+//     word, a line's label too. The researcher's run not
+//     placed. position
 //     the line last moved to (null before any), index its place in the
 //     list (-1 before any), ended each line's ending entry, the last
 //     placed on it changing its state, by its index (a Map); the
 //     position's own state: open, a sign-off line with no signed-off
 //     placed on it, its ending entry a done (its sign-off awaited; a done
 //     before or after its signed-off never reopening it), failed, a
-//     failed, halted, an evaluation's halt; last the log's last entry; next
+//     failed (its line's done after it ending it, no evaluation needed),
+//     halted, an evaluation's halt; last the log's last entry; next
 //     the line to run next: the open one, else the list's line after the
 //     position (null past the end); underway the step under way: the
 //     position, or the next once it has ended (on a failure or a halt, its
 //     evaluation once added after it), null before any; placed, by the
 //     entry's place in the log, { index, how } (how down, above or under
 //     way), null for the researcher's run or with no step under way
-//   EVALUATE, isEvaluation(line)  a failure's evaluation line, labelled
-//     evaluate, its pointer the failed line's label: `- [C <side>] evaluate
-//     <label>: <label>'s failure; resume, route or halt (the task leader
-//     with the collaborator)`; its entry a done with its outcome, one of
-//     OUTCOMES (resume, route, halt)
+//   isEvaluation(line)  a failure's evaluation line, where the task leader
+//     adds one, labelled evaluate (EVALUATE), its pointer the failed line's
+//     label: `- [A <side>] evaluate <label>: <label>'s failure; resume,
+//     route or halt (the task leader)`; its entry a done with its outcome,
+//     one of OUTCOMES (resume, route, halt)
 //   evaluationLine(failed)  that line's text for a failed line
 //   failedOf(list, index)  the line an evaluation at index stands for: the
 //     nearest line above it with its pointer's label (null if none); the
 //     line at index itself when not an evaluation
-//   COMMIT, isCommit(line)  a commit line: labelled commit
+//   isCommit(line)  a commit line: labelled commit (COMMIT)
 //   closedBy(list, index)  the lines a commit line at index closes: each
 //     line before it, back to the commit line above (or the list's start)
 //     -> [line, ...]
@@ -97,7 +100,8 @@
 //     closedBy's, those alone): unsigned, a line with a review (signs) and
 //     no signed-off; unchecked, a C line, an evaluation aside, with no
 //     checkpoint (the collaborator's); unevaluated, a line with a failed
-//     and no evaluation after it naming it; late, an evaluation's done
+//     that did not end, its ending entry the failed, and no evaluation
+//     after it naming it; late, an evaluation's done
 //     with its outcome route logged after an entry on a line below it, its
 //     route's (placed above the position); unrouted, an evaluation done
 //     with its outcome route, an item of the route its failed line carries
@@ -106,9 +110,9 @@
 //     (closing-review's route back without package-test among them): a
 //     label its line, commit a commit line, an item <n> not read (plan.md's,
 //     a number never naming a line); handover, the tool log's (tool,
-//     its entries as parseToolLog gives them) lines after a handover to
+//     its headlines as parseToolLog gives them) lines after a handover to
 //     local (a commit line on cloud, the line after it on local, its done)
-//     before the next back, whose task_step names cloud lines alone, on
+//     before the next back, whose step names cloud lines alone, on
 //     that commit line
 // Kept open for more: an entry's fields (OPTIONAL), its events (EVENTS), its
 // actors (ACTORS), each outcome set (OUTCOMES, CHECKPOINTS) and the report's
@@ -116,22 +120,22 @@
 import { readFileSync, existsSync, appendFileSync } from 'bare-fs'
 import { routeOf } from './list.js'
 
-export const DIRECTIVES = ['C', 'A', 'N/A']
-export const SIDES = ['cloud', 'local']
-export const EVENTS = ['done', 'skipped', 'signed-off', 'failed', 'checkpoint']
-export const ACTORS = ['task-leader', 'implementer', 'reviewer', 'digester', 'researcher']
+const DIRECTIVES = ['C', 'A', 'N/A']
+const SIDES = ['cloud', 'local']
+export const EVENTS = ['done', 'skipped', 'signed-off', 'failed', 'checkpoint', 'note', 'waiting']
+export const ACTORS = ['task-leader', 'task-creator', 'implementer', 'reviewer', 'digester', 'researcher']
 // An entry's fields: those every entry has, step naming its line; those
 // it may have.
-export const FIELDS = ['time', 'event', 'step', 'by', 'note']
-export const OPTIONAL = ['with', 'outcome']
+const FIELDS = ['time', 'event', 'step', 'by', 'note']
+const OPTIONAL = ['with', 'outcome']
 // An old entry's field, accepted on read, read by nothing, never written.
-export const FORMER = ['signedOff']
+const FORMER = ['signedOff']
 // Each outcome set its own: an evaluation's done (OUTCOMES), a checkpoint's
 // (CHECKPOINTS).
 export const OUTCOMES = ['resume', 'route', 'halt']
 export const CHECKPOINTS = ['approved', 'decided']
 // Who took part in an entry, beside its writer.
-export const WITH = ['collaborator']
+const WITH = ['collaborator']
 const ORDER = ['time', 'event', 'step', 'by', 'with', 'outcome', 'note']
 
 // A label a word; a log entry's step a label with its pointer where it has
@@ -142,14 +146,14 @@ export const STEP = new RegExp(`^${WORD}(?: ${WORD})?$`)
 const LINE = new RegExp(`^- (?:(\\d+(?:\\.\\d+)?)\\. )?\\[([^\\s\\]]+) ([^\\s\\]]+)\\] (${WORD})(?: (${WORD}))?: (.+) \\(([^()]+)\\)$`)
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/
 
-export const COMMIT = 'commit'
+const COMMIT = 'commit'
 export const isCommit = line => line.label === COMMIT
 
 export const named = line => line.pointer ? `${line.label} ${line.pointer}` : line.label
 
-export const EVALUATE = 'evaluate'
+const EVALUATE = 'evaluate'
 export const isEvaluation = line => line.label === EVALUATE
-export const evaluationLine = failed => `- [C ${failed.side}] ${EVALUATE} ${failed.label}: ${failed.label}'s failure; resume, route or halt (the task leader with the collaborator)`
+export const evaluationLine = failed => `- [A ${failed.side}] ${EVALUATE} ${failed.label}: ${failed.label}'s failure; resume, route or halt (the task leader)`
 
 // The lines that end on the reviewer's sign-off: their action names the
 // reviewer.
@@ -170,7 +174,6 @@ export const listLines = text => text.split(/\n## /)[0].split('\n').filter(l => 
 export const parseList = text => listLines(text).map((l, k) => parseLine(l, k + 1))
 
 export const readList = file => parseList(readFileSync(file, 'utf8'))
-
 
 export function checkEvent (e) {
   const bad = why => { throw new Error(`not a step log entry (${why}): ${JSON.stringify(e)}`) }
@@ -213,8 +216,6 @@ export function parseEntries (text, name = 'steps.jsonl') {
     try { return JSON.parse(l) } catch (err) { throw new Error(`${name}:${k + 1}: not a JSON line, ${err.message}`, { cause: err }) }
   })
 }
-
-export const readEntries = file => existsSync(file) ? parseEntries(readFileSync(file, 'utf8'), file) : []
 
 export function append (file, event) {
   const e = checkEvent({ time: new Date().toISOString(), ...event })
@@ -277,24 +278,28 @@ export function walk (list, events) {
   const ended = new Map()
   const signed = new Set()
   const placed = []
+  // with the step under way, nothing changed; none yet, not placed
+  const besides = () => {
+    const u = stateOf(list, index, ended, signed).underway
+    placed.push(u < 0 ? null : { index: u, how: 'under way' })
+  }
   for (const e of events) {
-    // the researcher's run, the one entry not placed
+    // a free entry, whatever its word, a line's label too
+    if (e.event === 'note') { besides(); continue }
+    // the researcher's run, not placed
     if (e.by === 'researcher') { placed.push(null); continue }
     // down first, from the position (from the line below a halt), then the
     // nearest above it
     const from = index < 0 ? 0 : ended.get(index).outcome === 'halt' ? index + 1 : index
     const down = list.findIndex((l, j) => j >= from && names(l, e))
     const above = down < 0 ? list.findLastIndex((l, j) => j < index && names(l, e)) : -1
-    if (down < 0 && above < 0) {
-      // a label that is no line: with the step under way, nothing changed
-      const u = stateOf(list, index, ended, signed).underway
-      placed.push(u < 0 ? null : { index: u, how: 'under way' })
-      continue
-    }
+    // a label that is no line
+    if (down < 0 && above < 0) { besides(); continue }
     const at = down >= 0 ? down : above
     placed.push({ index: at, how: down >= 0 ? 'down' : 'above' })
-    // a checkpoint on its line, neither the position nor a state changed
-    if (e.event === 'checkpoint') continue
+    // a checkpoint or a wait on its line, neither the position nor a state
+    // changed
+    if (e.event === 'checkpoint' || e.event === 'waiting') continue
     if (down >= 0) index = at
     ended.set(at, e)
     if (e.event === 'signed-off') signed.add(at)
@@ -335,7 +340,7 @@ export function report (list, events, { tool = [], lines = null } = {}) {
     const own = states(j)
     if (line.directive !== 'N/A' && signs(line) && !own.some(e => e.event === 'signed-off')) add('unsigned', j, 'a review, no signed-off')
     if (line.directive === 'C' && !isEvaluation(line) && !on[j].some(x => x.how !== 'under way' && x.e.event === 'checkpoint')) add('unchecked', j, 'a C line, no checkpoint with the collaborator')
-    if (own.some(e => e.event === 'failed') && !list.some((l, k) => k > j && isEvaluation(l) && failedOf(list, k) === line)) add('unevaluated', j, 'failed, no evaluation after it')
+    if (w.ended.get(j)?.event === 'failed' && !list.some((l, k) => k > j && isEvaluation(l) && failedOf(list, k) === line)) add('unevaluated', j, 'failed, not ended, no evaluation after it')
     if (!isEvaluation(line)) continue
     const routed = e => e.event === 'done' && e.outcome === 'route'
     if (on[j].some(x => x.how === 'above' && routed(x.e))) add('late', j, 'its evaluation logged after an entry on a line below it, its route\'s')
@@ -352,8 +357,8 @@ export function report (list, events, { tool = [], lines = null } = {}) {
   for (const [k, h] of handovers.entries()) {
     if (h.to === CLOUD) continue
     const back = handovers.slice(k + 1).find(b => b.to === CLOUD)?.time ?? Infinity
-    const cloud = tool.filter(t => Date.parse(t.time) > h.time && Date.parse(t.time) < back && t.task_step !== null && cloudOnly(t.task_step))
-    if (cloud.length) add('handover', h.j, `${cloud.length} cloud tool-log ${cloud.length === 1 ? 'line' : 'lines'} after its handover to local, the first ${cloud[0].event} (${cloud[0].task_step})`)
+    const cloud = tool.filter(t => Date.parse(t.time) > h.time && Date.parse(t.time) < back && t.step !== null && cloudOnly(t.step))
+    if (cloud.length) add('handover', h.j, `${cloud.length} cloud tool-log ${cloud.length === 1 ? 'line' : 'lines'} after its handover to local, the first ${[cloud[0].action, cloud[0].event].filter(Boolean).join(' ')} (${cloud[0].step})`)
   }
   return cases
 }

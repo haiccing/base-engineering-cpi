@@ -1,154 +1,55 @@
 {
-  "cpi/task/next": {
-    "protocol": "cpi/task",
-    "action": "next",
-    "input": "folder",
+  "bundle/base-diff": {
+    "protocol": "bundle",
+    "action": "base-diff",
+    "input": "bundle",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/next",
+    "handler": "pear-full-square/base-package-builder/baseDiff",
     "build": true,
     "runtime": false
   },
-  "cpi/task/route": {
-    "protocol": "cpi/task",
-    "action": "route",
-    "input": "route",
+  "bundle/base-push": {
+    "protocol": "bundle",
+    "action": "base-push",
+    "input": "bundle",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/route",
+    "handler": "pear-full-square/base-package-builder/basePush",
     "build": true,
     "runtime": false
   },
-  "cpi/task/check": {
-    "protocol": "cpi/task",
-    "action": "check",
-    "input": "folder",
+  "bundle/compare": {
+    "protocol": "bundle",
+    "action": "compare",
+    "input": "bundles",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/check",
+    "handler": "pear-full-square/base-package-builder/compare",
     "build": true,
     "runtime": false
   },
-  "cpi/task/measure": {
-    "protocol": "cpi/task",
-    "action": "measure",
-    "input": "folder",
+  "bundle/module-push": {
+    "protocol": "bundle",
+    "action": "module-push",
+    "input": "bundle",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/measure",
+    "handler": "pear-full-square/base-package-builder/modulePush",
     "build": true,
     "runtime": false
   },
-  "cpi/task/log": {
-    "protocol": "cpi/task",
-    "action": "log",
-    "input": "entry",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/log",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/open": {
-    "protocol": "cpi/task",
-    "action": "open",
-    "input": "label",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/open",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/commit": {
-    "protocol": "cpi/task",
-    "action": "commit",
-    "input": "note",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/commit",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/close": {
-    "protocol": "cpi/task",
-    "action": "close",
-    "input": "label",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/close",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/setup": {
-    "protocol": "cpi/task",
-    "action": "setup",
-    "input": "repository",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/setup",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/update": {
-    "protocol": "cpi/task",
-    "action": "update",
-    "input": "package",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/update",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/rebase": {
-    "protocol": "cpi/task",
-    "action": "rebase",
-    "input": "repository",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/rebase",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/test": {
-    "protocol": "cpi/task",
+  "bundle/test": {
+    "protocol": "bundle",
     "action": "test",
-    "input": "package",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/test",
+    "input": "name",
+    "output": "report",
+    "handler": "pear-full-square/base-package-builder-test/runBag",
     "build": true,
     "runtime": false
   },
-  "cpi/task/push": {
-    "protocol": "cpi/task",
-    "action": "push",
-    "input": "signed-off",
+  "bundle/validate": {
+    "protocol": "bundle",
+    "action": "validate",
+    "input": "bundle",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/push",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/integrate": {
-    "protocol": "cpi/task",
-    "action": "integrate",
-    "input": "package",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/integrate",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/publish": {
-    "protocol": "cpi/task",
-    "action": "publish",
-    "input": "package",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/publish",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/task/push-request": {
-    "protocol": "cpi/task",
-    "action": "push-request",
-    "input": "package",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-task/pushRequest",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/plan/next": {
-    "protocol": "cpi/plan",
-    "action": "next",
-    "input": "folder",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-plan/next",
+    "handler": "pear-full-square/base-package-builder/validate",
     "build": true,
     "runtime": false
   },
@@ -161,12 +62,30 @@
     "build": true,
     "runtime": false
   },
-  "cpi/plan/take": {
+  "cpi/plan/close": {
     "protocol": "cpi/plan",
-    "action": "take",
+    "action": "close",
     "input": "label",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-plan/take",
+    "handler": "pear-full-square/base-engineering-cpi-plan/close",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/plan/next": {
+    "protocol": "cpi/plan",
+    "action": "next",
+    "input": "folder",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-plan/next",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/plan/platform-state": {
+    "protocol": "cpi/plan",
+    "action": "platform-state",
+    "input": "folder",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-plan/platformState",
     "build": true,
     "runtime": false
   },
@@ -176,15 +95,6 @@
     "input": "pull",
     "output": "message",
     "handler": "pear-full-square/base-engineering-cpi-plan/pull",
-    "build": true,
-    "runtime": false
-  },
-  "cpi/plan/close": {
-    "protocol": "cpi/plan",
-    "action": "close",
-    "input": "label",
-    "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-plan/close",
     "build": true,
     "runtime": false
   },
@@ -215,12 +125,156 @@
     "build": true,
     "runtime": false
   },
-  "cpi/plan/platform-state": {
+  "cpi/plan/take": {
     "protocol": "cpi/plan",
-    "action": "platform-state",
+    "action": "take",
+    "input": "label",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-plan/take",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/task/check": {
+    "protocol": "cpi/task",
+    "action": "check",
     "input": "folder",
     "output": "message",
-    "handler": "pear-full-square/base-engineering-cpi-plan/platformState",
+    "handler": "pear-full-square/base-engineering-cpi-task/check",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/task/log": {
+    "protocol": "cpi/task",
+    "action": "log",
+    "input": "entry",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-task/log",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/task/measure": {
+    "protocol": "cpi/task",
+    "action": "measure",
+    "input": "folder",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-task/measure",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/task/next": {
+    "protocol": "cpi/task",
+    "action": "next",
+    "input": "folder",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-task/next",
+    "build": true,
+    "runtime": false
+  },
+  "cpi/task/route": {
+    "protocol": "cpi/task",
+    "action": "route",
+    "input": "route",
+    "output": "message",
+    "handler": "pear-full-square/base-engineering-cpi-task/route",
+    "build": true,
+    "runtime": false
+  },
+  "package/assemble": {
+    "protocol": "package",
+    "action": "assemble",
+    "input": "package",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/assemble",
+    "build": true,
+    "runtime": false
+  },
+  "package/base-update": {
+    "protocol": "package",
+    "action": "base-update",
+    "input": "folder",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/baseUpdate",
+    "build": true,
+    "runtime": false
+  },
+  "package/bundle": {
+    "protocol": "package",
+    "action": "bundle",
+    "input": "package",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/bundle",
+    "build": true,
+    "runtime": false
+  },
+  "package/create-module": {
+    "protocol": "package",
+    "action": "create-module",
+    "input": "package",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/createModule",
+    "build": true,
+    "runtime": false
+  },
+  "package/diff": {
+    "protocol": "package",
+    "action": "diff",
+    "input": "package",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/diff",
+    "build": true,
+    "runtime": false
+  },
+  "package/module-update": {
+    "protocol": "package",
+    "action": "module-update",
+    "input": "folder",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/moduleUpdate",
+    "build": true,
+    "runtime": false
+  },
+  "package/see-also": {
+    "protocol": "package",
+    "action": "see-also",
+    "input": "package",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/seeAlso",
+    "build": true,
+    "runtime": false
+  },
+  "package/test": {
+    "protocol": "package",
+    "action": "test",
+    "input": "packages",
+    "output": "message",
+    "handler": "pear-full-square/base-package-builder/test",
+    "build": true,
+    "runtime": false
+  },
+  "test/run": {
+    "protocol": "test",
+    "action": "run",
+    "input": "uri",
+    "output": "report",
+    "handler": "pear-full-square/base-package-builder-test/run",
+    "build": true,
+    "runtime": false
+  },
+  "test/run-bag": {
+    "protocol": "test",
+    "action": "run-bag",
+    "input": "name",
+    "output": "report",
+    "handler": "pear-full-square/base-package-builder-test/runBag",
+    "build": true,
+    "runtime": false
+  },
+  "test/run-changed": {
+    "protocol": "test",
+    "action": "run-changed",
+    "input": "files",
+    "output": "report",
+    "handler": "pear-full-square/base-package-builder-test/runChanged",
     "build": true,
     "runtime": false
   }

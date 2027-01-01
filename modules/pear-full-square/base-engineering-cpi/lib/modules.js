@@ -1,6 +1,5 @@
-// Two folders compared as is (a module's copies, test.js; a carried module
-// against its repository, push.js, update.js, integrate.js; a workspace
-// package against its main, integrate.js): CPI's own walk and filter,
+// Two folders compared as is (a package's copy of a module against the
+// module, cpi/plan/platform-state): CPI's own walk and filter,
 // reading into the repositories as they are, what is not the repository's
 // left out (haiccing/base-docs-package, "Modules"): node_modules and .git
 // anywhere, what a run leaves at a module's top, a record/ or a log.
@@ -8,7 +7,6 @@
 //   differing(a, b) -> [path, ...], sorted: each file in one folder and not
 //     the other, or in both and not equal (its link's text, its exec bit
 //     or, a file's, its bytes)
-//   same(a, b) -> none differing
 import { readFileSync, readdirSync, lstatSync, readlinkSync, existsSync } from 'bare-fs'
 
 // Not the repository's ((relative path, base name) -> whether).
@@ -42,5 +40,3 @@ export function differing (a, b) {
     return !(f && g && f.link === g.link && f.exec === g.exec && (f.link !== undefined || readFileSync(`${a}/${p}`).equals(readFileSync(`${b}/${p}`))))
   })
 }
-
-export const same = (a, b) => differing(a, b).length === 0

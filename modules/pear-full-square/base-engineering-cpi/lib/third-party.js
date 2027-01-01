@@ -1,7 +1,6 @@
 // A root's third-party code (sources/code/node_modules/, the planning
-// list's sources update's; a task's workspace links it, its own copies
-// placed over it by packedCopy: lib/prerelease.js), from CPI's one central
-// list, scripts/third-party.json in CPI's checkout (lib/cpi.js; under
+// list's sources update's; a task's workspace links it), from CPI's one
+// central list, scripts/third-party.json in CPI's checkout (lib/cpi.js; under
 // scripts/ until cpi-switch-over), each at its latest:
 //   the list       { "dependencies": { <name>: "latest" |
 //                  "npm:<real>@latest" | "github:<org>/<repo>" } }, written
@@ -35,14 +34,8 @@
 //     and removed after, <sources>/.third-party.tmp by default
 //     -> the packages installed (nested included), the GitHub entries
 //     (<name>@<commit, 7>), the linux addon files kept
-//   packedCopy(from, to): a folder (a task layer's copy of an own
-//     third-party repository) placed at to as npm packs it, without npm:
-//     its package.json's files and main, else the folders of its main and
-//     types; package.json, README, LICENSE, NOTICE always; then stripped
-//     as every package is
 //   githubOf(spec) -> a list's GitHub entry's { repo: '<org>/<repo>' },
-//     else null: the one parse of it, shared (lib/info.js: the own
-//     third-party repositories)
+//     else null: the one parse of it
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, renameSync, lstatSync } from 'bare-fs'
 import { run } from './run.js'
 
@@ -113,23 +106,6 @@ function strip (dir) {
     if (existsSync(`${dir}/${r}`) && (ANY.includes(base) || base.endsWith('.node'))) rmSync(`${dir}/${r}`, { recursive: true, force: true })
   }
   return addons
-}
-
-const ALWAYS = /^(package\.json|readme(\..*)?|licen[cs]e(\..*)?|notice(\..*)?)$/i
-export function packedCopy (from, to) {
-  rmSync(to, { recursive: true, force: true })
-  mkdirSync(to, { recursive: true })
-  run('sh', ['-c', 'cd "$1" && tar -cf - --exclude=./node_modules --exclude=./.git . | (cd "$2" && tar -xf -)', 'sh', from, to])
-  const pj = JSON.parse(readFileSync(`${to}/package.json`, 'utf8'))
-  const top = f => f.replace(/^\.\//, '').replace(/\/$/, '').split('/')[0]
-  const keep = Array.isArray(pj.files)
-    ? [...pj.files, pj.main].filter(Boolean).map(f => f.replace(/^\.\//, '').replace(/\/$/, ''))
-    : [pj.main || 'index.js', pj.types || pj.typings].filter(Boolean).map(top)
-  for (const n of readdirSync(to)) {
-    if (ALWAYS.test(n) || keep.some(k => k === n || k.startsWith(`${n}/`))) continue
-    rmSync(`${to}/${n}`, { recursive: true, force: true })
-  }
-  strip(to)
 }
 
 export function thirdParty (deps, { code, sources, stage = `${sources}/.third-party.tmp` }) {

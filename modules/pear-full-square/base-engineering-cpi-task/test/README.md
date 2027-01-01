@@ -5,9 +5,6 @@ The tests of base-engineering-cpi-task, a folder each, on fixtures the tests mak
 ## Links
 
 - [cpi-task](cpi-task/)
-- [layer](layer/)
-- [workspace](workspace/)
-- [release](release/)
 
 ## Tests
 

@@ -1,8 +1,9 @@
 // Where the actions read: a task's layer (its list and log, a folder with
 // steps.md; its tool log), or, from CPI's main, its tasks' layers read from
 // their remote branches (lib/README.md).
-//   LIST, LOG, PLAN, TOOL_LOG  a layer's files: steps.md, steps.jsonl,
-//                     plan.md; log.jsonl, the tool runs' (action.js's)
+//   LIST, LOG, PLAN   a layer's files: steps.md, steps.jsonl, plan.md
+//   TOOL_LOG, TOOL_DETAIL  its tool log's two, the tool runs' (action.js's):
+//                     headline.jsonl, and detail.jsonl beside it
 //   readLayerOver(at)  a layer's list and log for cpi/task's and cpi/plan's
 //                     handlers: the entries read as written, not checked
 //                     again (parseEntries), walked, every entry placed, none
@@ -20,7 +21,8 @@ import { parseList, parseEntries, walk } from './steps.js'
 export const LIST = 'steps.md'
 export const LOG = 'steps.jsonl'
 export const PLAN = 'plan.md'
-export const TOOL_LOG = 'log.jsonl'
+export const TOOL_LOG = 'headline.jsonl'
+export const TOOL_DETAIL = 'detail.jsonl'
 
 export function readFromOver (text, log, name = LOG) {
   const list = parseList(text)

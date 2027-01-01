@@ -84,7 +84,7 @@ function where (items, l) {
   return { item: items[k], task: items[k].beneath ? taskAbove(items, k) : l }
 }
 
-export function blockOf (lines, l) {
+function blockOf (lines, l) {
   const items = itemsOf(lines.join('\n'))
   const w = where(items, l)
   if (!w) return null
