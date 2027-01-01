@@ -1,26 +1,26 @@
 {
   "package": "haiccing/base-engineering-cpi",
-  "content": "7e37ed665bc1999f414a2565c9bcbdc9209dc1d809702e38ea04c0d31ad41c69",
-  "bare": "v1.40.2",
-  "date": "2026-12-21T05:56:34.235Z",
+  "content": "5e954896ed369847703901539460fdb221abe0b80e4bfec99be31c12dc7e9cf3",
+  "bare": "v1.41.0",
+  "date": "2027-01-01T21:34:37.847Z",
   "set": "full",
   "ok": true,
   "units": [
     {
-      "unit": "bundle/test principal",
+      "unit": "engineering-cpi/atomic/principal-modules/principal",
       "ok": true,
       "tests": {
         "passed": 4,
         "total": 4
       },
       "asserts": {
-        "passed": 132,
-        "total": 132
+        "passed": 77,
+        "total": 77
       },
       "failures": []
     },
     {
-      "unit": "bundle/test info",
+      "unit": "package-builder/atomic/code-rules/rules",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -33,7 +33,20 @@
       "failures": []
     },
     {
-      "unit": "bundle/test code",
+      "unit": "package-builder/atomic/documentation-pages/pages",
+      "ok": true,
+      "tests": {
+        "passed": 268,
+        "total": 268
+      },
+      "asserts": {
+        "passed": 268,
+        "total": 268
+      },
+      "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/package-structure/ignored",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -46,7 +59,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test mrepo",
+      "unit": "package-builder/atomic/package-structure/structure",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -59,33 +72,20 @@
       "failures": []
     },
     {
-      "unit": "bundle/test package",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/base-engineering-cpi",
       "ok": true,
       "tests": {
-        "passed": 1,
-        "total": 1
+        "passed": 66,
+        "total": 66
       },
       "asserts": {
-        "passed": 1,
-        "total": 1
+        "passed": 678,
+        "total": 678
       },
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/base-engineering-cpi",
-      "ok": true,
-      "tests": {
-        "passed": 93,
-        "total": 93
-      },
-      "asserts": {
-        "passed": 748,
-        "total": 748
-      },
-      "failures": []
-    },
-    {
-      "unit": "bundle/test modules/pear-full-square/base-engineering-cpi-plan",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/base-engineering-cpi-plan",
       "ok": true,
       "tests": {
         "passed": 42,
@@ -98,33 +98,59 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/base-engineering-cpi-task",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/base-engineering-cpi-task",
       "ok": true,
       "tests": {
-        "passed": 66,
-        "total": 66
+        "passed": 17,
+        "total": 17
       },
       "asserts": {
-        "passed": 377,
-        "total": 377
+        "passed": 94,
+        "total": 94
       },
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/base-package-builder",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/base-package-builder",
       "ok": true,
       "tests": {
-        "passed": 100,
-        "total": 100
+        "passed": 144,
+        "total": 144
       },
       "asserts": {
-        "passed": 498,
-        "total": 498
+        "passed": 619,
+        "total": 619
       },
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mrepo-base-info",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/base-package-builder-logging",
+      "ok": true,
+      "tests": {
+        "passed": 13,
+        "total": 13
+      },
+      "asserts": {
+        "passed": 33,
+        "total": 33
+      },
+      "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/base-package-builder-test",
+      "ok": true,
+      "tests": {
+        "passed": 94,
+        "total": 94
+      },
+      "asserts": {
+        "passed": 392,
+        "total": 392
+      },
+      "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mrepo-base-info",
       "ok": true,
       "tests": {
         "passed": 12,
@@ -137,7 +163,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mrepo-base-request",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
         "passed": 48,
@@ -150,7 +176,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-avro",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
         "passed": 12,
@@ -163,7 +189,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-container-document",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-container-document",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -176,7 +202,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-git",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-git",
       "ok": true,
       "tests": {
         "passed": 163,
@@ -189,7 +215,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-topic-folder",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-topic-folder",
       "ok": true,
       "tests": {
         "passed": 10,
@@ -202,7 +228,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-uri",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-uri",
       "ok": true,
       "tests": {
         "passed": 22,
@@ -215,7 +241,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-value",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-value",
       "ok": true,
       "tests": {
         "passed": 3,
@@ -228,7 +254,7 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/mycelium-value-json",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/mycelium-value-json",
       "ok": true,
       "tests": {
         "passed": 1,
@@ -241,17 +267,119 @@
       "failures": []
     },
     {
-      "unit": "bundle/test modules/pear-full-square/pkgm-base-check",
+      "unit": "package-builder/atomic/modules-units/units/pear-full-square/pkgm-base-check",
       "ok": true,
       "tests": {
-        "passed": 33,
-        "total": 33
+        "passed": 39,
+        "total": 39
       },
       "asserts": {
-        "passed": 129,
-        "total": 129
+        "passed": 165,
+        "total": 165
       },
       "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/dispatcher-units/dispatch",
+      "ok": true,
+      "tests": {
+        "passed": 21,
+        "total": 21
+      },
+      "asserts": {
+        "passed": 178,
+        "total": 178
+      },
+      "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/handlers-actions/actions",
+      "ok": true,
+      "tests": {
+        "passed": 5,
+        "total": 5
+      },
+      "asserts": {
+        "passed": 18,
+        "total": 18
+      },
+      "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/pre-release-program/program",
+      "ok": true,
+      "tests": {
+        "passed": 6,
+        "total": 6
+      },
+      "asserts": {
+        "passed": 27,
+        "total": 27
+      },
+      "failures": []
+    },
+    {
+      "unit": "package-builder/atomic/documentation-rules/what-and-why",
+      "ok": true,
+      "tests": {
+        "passed": 81,
+        "total": 81
+      },
+      "asserts": {
+        "passed": 81,
+        "total": 81
+      },
+      "failures": []
+    }
+  ],
+  "knownIssues": [
+    {
+      "page": "package.json",
+      "issue": "Known issue: CPI's planning scripts and the handlers of cpi/plan carry the same functionality until CPI runs on the handlers alone: a fix made twice until then."
+    },
+    {
+      "page": "README.md",
+      "issue": "CPI's planning scripts and the handlers of `cpi/plan` carry the same functionality until CPI runs on the handlers alone."
+    },
+    {
+      "page": "README.md",
+      "issue": "the builder's specification folders, `example/`, `howto/`, `mrepo/` and `name/`, come in from its base by update and are not the package's own (`builder-layout`)."
+    },
+    {
+      "page": "howto/README.md",
+      "issue": "dormant."
+    },
+    {
+      "page": "mrepo/README.md",
+      "issue": "dormant."
+    },
+    {
+      "page": "protocols/cpi/task/log/README.md",
+      "issue": "a step's pointer needs a how-to."
+    },
+    {
+      "page": "protocols/cpi/task/route/README.md",
+      "issue": "the `item` route needs a how-to."
+    },
+    {
+      "page": "protocols/package/create-module/README.md",
+      "issue": "`package/assemble` takes the modules from the root, so the new module is carried only where the root holds the package's copy."
+    },
+    {
+      "page": "test/package-builder/README.md",
+      "issue": "`pkgm-base-check`'s `README.md` and `validate/README.md` name the old URIs, and its `validate/package.test.js` expects the former layout, so it fails here and no bag runs it, the packages not yet brought to this layout still doing so; until its removal."
+    },
+    {
+      "page": "test/package-builder/atomic/documentation-info/README.md",
+      "issue": "dormant."
+    },
+    {
+      "page": "test/package-builder/atomic/mrepo-folder/README.md",
+      "issue": "dormant."
+    },
+    {
+      "page": "test/package-builder/atomic/mrepo-instance/README.md",
+      "issue": "dormant."
     }
   ]
 }
