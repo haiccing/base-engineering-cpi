@@ -35,4 +35,5 @@ CPI's functionality as a package: a task's actions on its layer, and the plannin
 - **A task's other work**: from opening its layer to its release, CPI's scripts', no action here until CPI runs on its handlers.
 - **No mrepo side**: no `protocol.js`, no structure at deploy.
 - **Known issue**: CPI's planning scripts and the handlers of `cpi/plan` carry the same functionality until CPI runs on the handlers alone.
+- **Known issue**: `lib/steps.js` of its module `base-engineering-cpi` still reads the label `commit` as a commit line, in the walk's report and in a route, which no list has any more.
 - **Known issue**: the builder's specification folders, `example/`, `howto/`, `mrepo/` and `name/`, come in from its base by update and are not the package's own (`builder-layout`).
