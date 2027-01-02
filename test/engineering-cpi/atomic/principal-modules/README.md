@@ -23,3 +23,7 @@ The package's principal modules tested: they load, and each of its actions reach
 ## principal not here
 
 - **What each action does**: the modules' own unit tests, `modules-units`.
+
+## Known issues
+
+- **Known issue**: a dry run is taken to have reached its handler when its answer is not `refused`, which `No such action` is not either, so a missing action can pass.
